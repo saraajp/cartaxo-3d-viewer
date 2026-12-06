@@ -153,13 +153,13 @@ Height above ground is `DSM - DTM`. The LiDAR will replace the estimated buildin
 
 ## Repository layout
 
+## Repository layout
+
 ```
 cartaxo-3d/
-  README.md
-  DATA.md            where each data file comes from, with dates
-  scripts/           processing scripts (projection, merging, image sampling, detection, HTML build)
-  viewer/            viewer template (three.js) without embedded data
-  data/              ignored by git: raw and intermediate files
+├── README.md
+├── cartaxo.html       Self-contained interactive 3D viewer
+└── images/            Screenshots of the 3D viewer
 ```
 
 ## Credits
