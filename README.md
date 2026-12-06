@@ -3,6 +3,31 @@
 This is an interactive 3D model of **Cartaxo e Vale da Pinta** (Portugal), built from open data and shown in the browser with three.js.
 
 > **Status: work in progress.**
+Display modes
+
+The viewer offers three levels of visual detail:
+
+<p align="center">
+  <img src="images/gray_blocks.png" width="32%" alt="Gray blocks mode" />
+  <img src="images/flat_colour.png" width="32%" alt="Flat colour mode" />
+  <img src="images/full_aerial.png" width="32%" alt="Full aerial mode" />
+</p>
+
+Camera views
+
+A few views showing the 3D environment and its camera perspectives.
+
+<p align="center">
+  <img src="images/camara.png" width="85%" alt="Camera view of central Cartaxo" />
+</p>
+
+Areas of interest
+
+<p align="center">
+  <img src="images/school_and_pratas.png" width="48%" alt="School and Pratas area" />
+  <img src="images/vale_da_pinta.png" width="48%" alt="Vale da Pinta" />
+</p>
+
 
 ## What the viewer shows
 
