@@ -197,7 +197,7 @@ function addWin(pts,g0,h,kind,pa){let cx=0,cz=0;pts.forEach(p=>{cx+=p.x;cz+=p.y}
   for(let f=0;f<fl;f++)for(let k=0;k<n;k++){const s=.75+(k+.5)*(L-1.5)/n+.75,door=f==0&&k==0&&rn()<.6,w=door?.5:.45,y0=g0+f*3+(door?0:1),y1=y0+(door?2.1:1.4),
    x=p.x+tx*s+nx*.06,z=p.y+tz*s+nz*.06,kk=door?DOOR:GLASS,a=[x-tx*w,y0,z-tz*w],b=[x+tx*w,y0,z+tz*w],c=[x+tx*w,y1,z+tz*w],d=[x-tx*w,y1,z-tz*w];
    tri(QP,QC,a,b,c,kk);tri(QP,QC,a,c,d,kk)}}}
-let CAMP=null,TRIP=null,BATP=null;
+let CAMP=null,TRIP=null,BATP=null,MARP=null,SUPP=null;
 // buildings that stand on a drawn road, plus one that does not exist in real life (small house beside the tribunal), are left out
 const GONE=new Set([12779,8672,8533]);
 {const SGc=new Map(),C=30;D.r.forEach(r=>{if(r[0]<5)return;const hw=r[0]/2-.6;for(let i=1;i+3<r.length;i+=2){const a=r[i],b=r[i+1],c=r[i+2],d=r[i+3];
@@ -210,7 +210,7 @@ const GONE=new Set([12779,8672,8533]);
     if(n&&h/n>=.06)GONE.add(bi)});console.log('BUILDINGS REMOVED',GONE.size)}
 
 D.b.forEach((b,bi)=>{
-  const kind=b[1],pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i],b[i+1]));let g0=0;pts.forEach(p=>g0+=H(p.x,p.y));g0/=pts.length;const h=g0+b[0];if(GONE.has(bi))return;if(kind==5){CAMP={pts,g0};return}if(bi==8813){TRIP={pts,g0};return}if(bi==12654){BATP={pts,g0,h:b[0]};return}
+  const kind=b[1],pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i],b[i+1]));let g0=0;pts.forEach(p=>g0+=H(p.x,p.y));g0/=pts.length;const h=g0+b[0];if(GONE.has(bi))return;if(kind==5){CAMP={pts,g0};return}if(bi==8813){TRIP={pts,g0};return}if(bi==12654){BATP={pts,g0,h:b[0]};return}if(bi==8661){MARP={pts,g0,h:b[0]};return}if(bi==8662){SUPP={pts,g0,h:b[0]};return}
   const wk=kind==2?col(0xd8cfbb):kind==3?col(0xe3d29a):kind==4?col(WH4[bi%3]):col(wall0[Math.floor(rn()*wall0.length)]),rk=kind==2?col(0x8a7f6e):kind==3?col(0xcdbb84):D.bc[bi]?new THREE.Color(D.bc[bi]):col(roof0[Math.floor(rn()*roof0.length)]);
   for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];
     wq(p,q,g0-3,kind==4?h+.4:h,wk)}
@@ -414,6 +414,164 @@ function buildBatalhoz(){if(!BATP)return;
     const ex=inset+run,mx=(A.x+B.x)/2+din.x*ex,mz=(A.y+B.y)/2+din.y*ex,rb=new THREE.Mesh(new THREE.BoxGeometry(.28,.3,L-.3),mat(0xdcd6c6));rb.position.set(mx,g0+HM+.35+rise+.1,mz);rb.rotation.y=Math.atan2(B.x-A.x,B.y-A.y);rb.castShadow=true;grp.add(rb)});
 }
 try{buildBatalhoz()}catch(e){console.error('batalhoz',e)}
+// ---- Martinica block (footprint 8661, on the N114 next to the BPI building): modelled from one Street View photo (Nov 2024), approximate.
+// Beige render, ground-floor arcade with white pilasters + "Martinica" pastry shop sign, brown tile band, 3 upper floors: stacked balconies with brown tile fronts and white railings
+// (left and middle bays), roller-shutter windows with brown tile trims, flat bay on the right, azulejo wall at the end, brown eaves.
+function buildMartinica(){if(!MARP)return;
+  const {pts,g0}=MARP,HM=Math.max(MARP.h,11.9),GF=3.5,NF=3,FH=(HM-GF)/NF,PPM=40,mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let s5=29;const r5=()=>(s5=(s5*16807)%2147483647)/2147483647;
+  let Ar=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];Ar+=p.x*q.y-q.x*p.y}const sg=Ar>0?1:-1;
+  const y0=Math.min(...pts.map(p=>H(p.x,p.y)))-1.0,yT=g0+HM+.4,HT=yT-y0,OFF=g0-y0;
+  const roadD=(x,z)=>{let m=1e9;D.r.forEach(r=>{if(r[0]<5)return;for(let i=1;i+3<r.length;i+=2){const a=r[i],b=r[i+1],dx=r[i+2]-a,dz=r[i+3]-b,l2=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/l2));m=Math.min(m,Math.hypot(a+u*dx-x,b+u*dz-z)-r[0]/2)}});return m};
+  // faces: A = left end, B = right end as seen from outside; n = outward normal (x,z)
+  const faces=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],L=p.distanceTo(q),tx=(q.x-p.x)/L,tz=(q.y-p.y)/L,n={x:sg*tz,y:-sg*tx};return{A:sg>0?q:p,B:sg>0?p:q,L,n,mx:(p.x+q.x)/2,mz:(p.y+q.y)/2}});
+  const longs=faces.map((f,i)=>i).sort((a,b)=>faces[b].L-faces[a].L).slice(0,2);
+  const si=longs.reduce((a,b)=>roadD(faces[a].mx+faces[a].n.x*2,faces[a].mz+faces[a].n.y*2)<=roadD(faces[b].mx+faces[b].n.x*2,faces[b].mz+faces[b].n.y*2)?a:b);
+  faces.forEach((f,i)=>f.kind=i==si?'front':longs.includes(i)?'rear':'side');
+  const FR=faces[si];
+  function facade(f){const wM=f.L,kind=f.kind,k=wM/23.9,W=Math.round(wM*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),Y=h=>(HT-(h+OFF))*PPM,
+      R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*k*PPM,Y(b),w*k*PPM,(b-a)*PPM)};
+    const tile=(u,a,b,w)=>{R(u,a,b,w,'#9a5a4c');for(let h=a;h<b;h+=.2)R(u,h,h+.012,w,'rgba(255,225,205,.28)');for(let v=u;v<u+w;v+=.2)R(v,a,b,.012,'rgba(255,225,205,.28)')};
+    const win=(uc,ww,sill,top,shut)=>{R(uc-ww/2-.08,sill-.08,top+.08,ww+.16,'#f2eee2');R(uc-ww/2,sill,top,ww,'#2e3a43');const sh=top-(top-sill)*shut;R(uc-ww/2,sh,top,ww,'#efe9d8');for(let h=sh+.05;h<top;h+=.09)R(uc-ww/2,h,h+.012,ww,'rgba(120,110,90,.38)');R(uc-ww/2-.12,sill-.14,sill-.06,ww+.24,'#d9d2bd')};
+    R(0,-OFF,HM+.4,wM/k,'#dacfb0');
+    for(let i=0;i<W*Hh/140;i++){x.fillStyle='rgba('+(110+r5()*30|0)+','+(95+r5()*25|0)+','+(60+r5()*20|0)+','+(.03+r5()*.06)+')';x.fillRect(r5()*W,r5()*Hh,2+r5()*8,1+r5()*5)}
+    if(kind=='front'){
+      for(let fl=0;fl<NF;fl++){const hb=GF+fl*FH;R(0,hb-.12,hb+.1,23.9,'#e6dfcb');
+        win(7.4,.55,hb+.7,hb+2.1,.15);                       // narrow window strip between the bays
+        // right bay: flat wall, one shuttered window per floor with brown tile trim
+        win(19.6,1.7,hb+.85,hb+2.15,.35+r5()*.25);tile(19.6-.85-.25,hb+2.27,hb+2.57,2.2);
+        if(fl<2){win(3.9,1.4,hb+.05,hb+2.2,.5);win(11.9,1.6,hb+.05,hb+2.2,.45);win(14.7,.6,hb+.7,hb+2.1,.2)}
+        else{win(2.2,.75,hb+.5,hb+2.2,.3);win(5.6,.75,hb+.5,hb+2.2,.3);win(10.0,1.5,hb+.85,hb+2.15,.4);win(13.8,1.5,hb+.85,hb+2.15,.6);tile(1.7,hb+2.32,hb+2.6,4.6);tile(9.1,hb+2.3,hb+2.6,5.6)}}
+      // ground floor
+      R(0,0,GF,23.9,'#c9bea5');R(0,0,.25,23.9,'#6b6a66');
+      // shop A (pastry shop): dark glass, sign band
+      R(1.0,.3,2.55,10.3,'#26323a');for(let u=1.4;u<11;u+=2.6){R(u,.5,2.4,.9,'rgba(200,220,235,.16)');R(u+1.3,.3,2.55,.06,'#8d9aa3')}
+      R(.5,2.6,3.5,11.4,'#1b1b20');x.fillStyle='#f2f0ea';x.font='italic bold '+Math.round(1.05*PPM)+'px "Brush Script MT","Segoe Script",cursive';x.textBaseline='middle';x.fillText('Martinica',(3.2*k)*PPM,Y(3.12));
+      x.font='bold '+Math.round(.28*PPM)+'px sans-serif';x.fillText('SELF SERVICE · GELADOS',(.8*k)*PPM,Y(2.8));x.fillText('PASTELARIA · PADARIA',(7.6*k)*PPM,Y(2.8));
+      // wood-slat door + shop B glass + yellow note
+      R(11.9,0,2.6,2.2,'#b97a46');for(let h=.1;h<2.6;h+=.12)R(11.9,h,h+.03,2.2,'rgba(60,30,10,.35)');
+      R(14.9,.3,3.05,6.9,'#2a2f33');R(15.6,.5,2.4,1.2,'rgba(200,220,235,.14)');R(18.4,1.15,2.0,1.1,'#e8d44a');
+      for(let u=15;u<21.8;u+=.9)R(u,2.95,3.05,.9,'#3a4045');
+      // azulejo wall
+      R(22.2,0,GF-.45,1.7,'#e9eef0');for(let h=.15;h<GF-.6;h+=.34)for(let u=22.3+((Math.round(h/.34))%2)*.17;u<23.8;u+=.34)R(u,h,h+.16,.16,'#5a7fa6');
+      // white pilasters
+      [0,5.9,11.5,14.4,21.9].forEach(u=>{R(u,0,GF-.45,.62,'#ebe7da');R(u+.5,0,GF-.45,.12,'rgba(90,80,60,.25)')});
+      // brown tile band above the ground floor
+      tile(0,GF-.45,GF+.12,23.9);}
+    else if(kind=='rear'){
+      for(let fl=0;fl<=NF;fl++){const hb=fl==0?.3:GF+(fl-1)*FH;R(0,hb-.12,hb+.1,23.9,'#e6dfcb');for(let u=1.6;u<22.5;u+=3.2)win(u+.8,1.3,hb+.85,hb+2.2,.3+r5()*.3)}
+      tile(0,GF-.45,GF+.12,23.9)}
+    else{for(let fl=0;fl<NF;fl++){const hb=GF+fl*FH;R(0,hb-.12,hb+.1,wM/k,'#e6dfcb');if(wM>5)win(wM/k/2,.8,hb+.8,hb+2.1,.25)}tile(0,GF-.45,GF+.12,wM/k)}
+    R(0,HM-.35,HM+.4,wM/k,'#8a4e40');R(0,HM-.38,HM-.35,wM/k,'rgba(60,30,20,.4)');
+    if(kind=='front')R(0,0,.1,23.9,'#8d8574');
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+  const grp=new THREE.Group();scene.add(grp);
+  faces.forEach(f=>{const t=facade(f),{A,B}=f,P=[A.x,y0,A.y,B.x,y0,B.y,B.x,yT,B.y,A.x,y0,A.y,B.x,yT,B.y,A.x,yT,A.y],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat(0xffffff,{map:t,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grp.add(m)});
+  // roof slab (terracotta) + brown eaves overhanging the street face
+  {const rp=[];THREE.ShapeUtils.triangulateShape(pts.map(p=>p.clone()),[]).forEach(t=>t.forEach(k=>rp.push(pts[k].x,g0+HM,pts[k].y)));const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.computeVertexNormals();const rm=new THREE.Mesh(rg,mat(0xa5624a,{side:THREE.DoubleSide}));rm.receiveShadow=true;grp.add(rm)}
+  const th=Math.atan2(FR.n.x,FR.n.y),ex=new THREE.Mesh(new THREE.BoxGeometry(FR.L+.3,.32,.7),mat(0x8a4e40));ex.rotation.y=th;ex.position.set((FR.A.x+FR.B.x)/2+FR.n.x*.3,g0+HM+.02,(FR.A.y+FR.B.y)/2+FR.n.y*.3);ex.castShadow=true;grp.add(ex);
+  // balconies on the street face: cream slab, brown tile front, white railing (local x = along the facade to the right, z = outwards)
+  const k=FR.L/23.9,rc=cvs(64,64),rx=rc.getContext('2d');rx.fillStyle='#f6f4ee';rx.fillRect(0,2,64,6);rx.fillRect(0,54,64,5);for(let i=0;i<8;i++)rx.fillRect(i*8+2,8,3,46);
+  const tc=cvs(64,64),tx2=tc.getContext('2d');tx2.fillStyle='#9a5a4c';tx2.fillRect(0,0,64,64);tx2.fillStyle='rgba(255,225,205,.3)';for(let i=0;i<64;i+=16){tx2.fillRect(i,0,1,64);tx2.fillRect(0,i,64,1)}
+  const rdir={x:FR.n.y,y:-FR.n.x};
+  const bal=(u0,u1,fl,d)=>{const w=(u1-u0)*k,uc=(u0+u1)/2*k,hb=GF+fl*FH,g=new THREE.Group();g.position.set(FR.A.x+rdir.x*uc+FR.n.x*.02,g0+hb,FR.A.y+rdir.y*uc+FR.n.y*.02);g.rotation.y=th;
+    const tt=(rw,rh)=>{const t=new THREE.CanvasTexture(tc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rw,rh);return mat(0xffffff,{map:t})};
+    const add=(geo,m,px,py,pz)=>{const me=new THREE.Mesh(geo,m);me.position.set(px,py,pz);me.castShadow=me.receiveShadow=true;g.add(me)};
+    add(new THREE.BoxGeometry(w,.22,d),mat(0xe2d9c3),0,-.11,d/2);
+    add(new THREE.BoxGeometry(w,.62,.12),tt(w/.9,.7),0,.31,d-.06);
+    [-1,1].forEach(s=>add(new THREE.BoxGeometry(.12,.62,d),tt(d/.9,.7),s*(w/2-.06),.31,d/2));
+    const rail=(len,px,pz,ry)=>{const t=new THREE.CanvasTexture(rc);t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/.5,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,.55),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));m.position.set(px,.62+.275,pz);m.rotation.y=ry;g.add(m)};
+    rail(w,0,d-.03,0);[-1,1].forEach(s=>rail(d,s*(w/2-.03),d/2,Math.PI/2));
+    grp.add(g)};
+  [0,1].forEach(fl=>{bal(1.0,6.8,fl,1.0);bal(8.6,15.2,fl,1.2)});
+}
+try{buildMartinica()}catch(e){console.error('martinica',e)}
+// ---- Row of buildings at footprint 8662 (left of the Martinica block), from two Street View photos (Nov 2024), approximate.
+// Left half (u 0-11.7 m): Optica + "O Sonho" shops with orange tile frame, 3 small iron balconies above. Middle (u 12-17 m): stone-framed green door, wide iron balcony on stone corbels,
+// triangular gable above. Right (u 17.5-28.7 m): "Meu Super" supermarket with teal awning, 3 balconied windows. White lime render, red-tile roof.
+function buildMeuSuper(){if(!SUPP)return;
+  const {pts,g0}=SUPP,HM=Math.max(SUPP.h,7.0),GF=3.5,PPM=40,mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let s6=41;const r6=()=>(s6=(s6*16807)%2147483647)/2147483647;
+  let Ar=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];Ar+=p.x*q.y-q.x*p.y}const sg=Ar>0?1:-1;
+  const y0=Math.min(...pts.map(p=>H(p.x,p.y)))-1.0,yT=g0+HM+.1,HT=yT-y0,OFF=g0-y0;
+  const roadD=(x,z)=>{let m=1e9;D.r.forEach(r=>{if(r[0]<5)return;for(let i=1;i+3<r.length;i+=2){const a=r[i],b=r[i+1],dx=r[i+2]-a,dz=r[i+3]-b,l2=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/l2));m=Math.min(m,Math.hypot(a+u*dx-x,b+u*dz-z)-r[0]/2)}});return m};
+  const faces=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],L=p.distanceTo(q),tx=(q.x-p.x)/L,tz=(q.y-p.y)/L,n={x:sg*tz,y:-sg*tx};return{A:sg>0?q:p,B:sg>0?p:q,L,n,mx:(p.x+q.x)/2,mz:(p.y+q.y)/2}});
+  const longs=faces.map((f,i)=>i).sort((a,b)=>faces[b].L-faces[a].L).slice(0,2);
+  const si=longs.reduce((a,b)=>roadD(faces[a].mx+faces[a].n.x*2,faces[a].mz+faces[a].n.y*2)<=roadD(faces[b].mx+faces[b].n.x*2,faces[b].mz+faces[b].n.y*2)?a:b);
+  faces.forEach((f,i)=>f.kind=i==si?'front':longs.includes(i)?'rear':'side');
+  const FR=faces[si],rd={x:FR.n.y,y:-FR.n.x},nn=FR.n,L=FR.L,ku=L/28.7;
+  let depth=0;pts.forEach(p=>{depth=Math.max(depth,-((p.x-FR.A.x)*nn.x+(p.y-FR.A.y)*nn.y))});
+  const W3=(u,v,y)=>[FR.A.x+rd.x*u+nn.x*v,y,FR.A.y+rd.y*u+nn.y*v];
+  // upper-floor windows: centre u (m, nominal 28.7 m front), inner width, balcony width, depth
+  const WIN=[{u:2.3,w:.95,b:1.9,d:.65},{u:5.5,w:.95,b:1.9,d:.65},{u:8.8,w:.95,b:1.9,d:.65},{u:14.5,w:1.25,b:4.5,d:.95,big:1},{u:19.9,w:1.05,b:2.2,d:.7},{u:23.5,w:1.05,b:2.2,d:.7},{u:27.0,w:1.05,b:2.2,d:.7}];
+  function facade(f){const wM=f.L,kind=f.kind,W=Math.round(wM*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),Y=h=>(HT-(h+OFF))*PPM,R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*ku*PPM,Y(b),w*ku*PPM,(b-a)*PPM)},T=(s,u,h)=>x.fillText(s,u*ku*PPM,Y(h));
+    R(0,-OFF,HM+.1,wM/ku,'#f2f0e8');
+    for(let i=0;i<W*Hh/160;i++){x.fillStyle='rgba('+(120+r6()*40|0)+','+(115+r6()*35|0)+','+(100+r6()*30|0)+','+(.03+r6()*.06)+')';x.fillRect(r6()*W,r6()*Hh,2+r6()*9,1+r6()*6)}
+    R(0,GF-.15,GF+.1,wM/ku,'#e4e0d2');R(0,HM-.4,HM+.1,wM/ku,'#e9e5d8');R(0,HM-.43,HM-.4,wM/ku,'rgba(90,80,60,.35)');
+    if(kind=='front'){
+      WIN.forEach(o=>{const uc=o.u,hb=GF,hw=o.w/2,sw=hw+.35;
+        R(uc-sw,hb+.1,hb+2.85,sw*2,'#d6d2c5');R(uc-hw-.12,hb+.25,hb+2.72,o.w+.24,'#f4f2ea');R(uc-hw,hb+.4,hb+2.6,o.w,'#33414a');R(uc-.02,hb+.4,hb+2.6,.04,'#f4f2ea');
+        const sh=hb+2.6-(2.2*(.35+r6()*.3));R(uc-hw,sh,hb+2.6,o.w,'#efeee8');for(let h=sh+.05;h<hb+2.6;h+=.09)R(uc-hw,h,h+.012,o.w,'rgba(120,110,90,.38)');
+        R(uc-sw-.08,hb+2.85,hb+3.0,sw*2+.16,'#cdc8b8');R(uc-sw,hb+0,hb+.12,sw*2,'#d6d2c5')});
+      // ground floor base + plinth
+      R(0,0,GF-.15,28.7,'#ebe8de');R(0,0,.25,28.7,'#6b6a66');
+      // Optica (blue sign band, glass with poster)
+      R(.3,.3,2.5,3.8,'#9db8d6');R(1.2,.4,2.4,1.9,'#dfe8f1');R(0,2.6,3.45,4.4,'#1747c9');x.fillStyle='#fff';x.textBaseline='middle';x.font='italic bold '+Math.round(.5*PPM)+'px sans-serif';T('ÓPTICA',.4,3.1);x.font=Math.round(.17*PPM)+'px sans-serif';T('Especialistas em saúde visual',2.3,3.1);
+      // "O Sonho": orange tile frame, white door, big window, pastel sign
+      R(4.6,0,3.1,6.3,'#b4532a');for(let h=.15;h<3.0;h+=.3)for(let u=4.7+(Math.round(h/.3)%2)*.15;u<10.8;u+=.3)R(u,h,h+.13,.13,'rgba(60,20,8,.45)');
+      R(5.2,.3,2.75,1.15,'#e8e5dc');R(5.3,.4,2.6,.95,'#6f7f86');R(6.7,.95,2.85,4.0,'#3a3236');
+      ['#d9406f','#5a8fd0','#e9b13a','#7bb040'].forEach((cl,i)=>R(6.9+i*.9,.9+i%2*.2,1.5+i%3*.4,.6,cl));
+      R(6.7,2.55,2.95,4.0,'#f4c3d2');x.fillStyle='#d9406f';x.font='italic bold '+Math.round(.42*PPM)+'px "Brush Script MT",cursive';T('O Sonho',7.3,2.78);
+      // stone-framed green door
+      R(13.2,0,3.4,2.4,'#cdbf9f');R(13.45,0,3.25,1.9,'#2c4a3b');R(13.65,1.7,2.65,.5,'#101a15');R(14.55,1.7,2.65,.5,'#101a15');R(13.7,.3,1.1,1.3,'rgba(0,0,0,.28)');R(14.6,.3,1.1,1.3,'rgba(0,0,0,.28)');R(14.1,1.35,1.45,.12,'#c9a24a');R(14.9,1.35,1.45,.12,'#c9a24a');R(12.95,3.2,3.5,2.4,'#cdbf9f');
+      // supermarket: green sign band, glass with posters
+      R(17.6,2.75,3.5,28.7-17.6,'#0e7a60');R(17.6,2.7,2.76,28.7-17.6,'#e8483a');
+      R(18.2,.25,2.75,28.7-18.2-.3,'#1c2523');const pc=['#e88a3a','#c93a2e','#7bb040','#f1d6a0','#e9e4d6'];
+      for(let u=18.4;u<27.4;u+=1.9){R(u,.5,2.3,1.6,pc[Math.floor(r6()*pc.length)]);R(u-.08,.25,2.75,.08,'#0d1514')}
+      x.fillStyle='#f4f8f6';x.font='italic bold '+Math.round(.3*PPM)+'px sans-serif';T('Meu Super',18.0,3.1);x.font='italic bold '+Math.round(.42*PPM)+'px sans-serif';T('SUPERMERCADO',21.5,3.1);
+    }else if(kind=='rear'){for(let u=1.6;u<wM/ku-1.5;u+=3.3){R(u,GF+.8,GF+2.7,1.1,'#2e3a43');R(u,GF+1.6,GF+2.7,1.1,'#efeee8');R(u,.9,2.6,1.1,'#2e3a43')}}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+  const grp=new THREE.Group();scene.add(grp);
+  faces.forEach(f=>{const t=facade(f),{A,B}=f,P=[A.x,y0,A.y,B.x,y0,B.y,B.x,yT,B.y,A.x,y0,A.y,B.x,yT,B.y,A.x,yT,A.y],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat(0xffffff,{map:t,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grp.add(m)});
+  // roof: main gable (ridge along the street) + triangular cross-gable above the green door
+  {const yE=g0+HM,rise=Math.min(3.0,depth*.22),yR=yE+rise,oh=.4,eh=.12,tc=cvs(64,64),tx=tc.getContext('2d');tx.fillStyle='#b4512f';tx.fillRect(0,0,64,64);for(let i=0;i<64;i+=8){tx.fillStyle='rgba(60,20,10,.35)';tx.fillRect(0,i,64,1);tx.fillStyle='rgba(225,140,100,.18)';tx.fillRect(i,0,1,64)}
+    const rt=new THREE.CanvasTexture(tc);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.anisotropy=8;const rmat=()=>new THREE.MeshLambertMaterial({map:rt,side:THREE.DoubleSide});
+    const addMesh=(pos,uv,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;grp.add(me);return me};
+    const quad=(a,b,c,d,uu,vv)=>({pos:[...a,...b,...c,...a,...c,...d],uv:[0,0,uu,0,uu,vv,0,0,uu,vv,0,vv]});
+    const sl=Math.hypot(depth/2+oh,rise),uu=(L+2*eh)/.4,vv=sl/.4;
+    [[oh,yE-.05],[-depth-oh,yE-.05]].forEach(([v0,yy])=>{const q=quad(W3(-eh,v0,yy),W3(L+eh,v0,yy),W3(L+eh,-depth/2,yR),W3(-eh,-depth/2,yR),uu,vv);addMesh(q.pos,q.uv,rmat())});
+    [0,L].forEach(u=>addMesh([...W3(u,0,yE),...W3(u,-depth,yE),...W3(u,-depth/2,yR)],null,mat(0xf0eee6,{side:THREE.DoubleSide})));
+    const rc=new THREE.Mesh(new THREE.BoxGeometry(L+.3,.18,.28),mat(0x9a4426)),rp=W3(L/2,-depth/2,yR+.05);rc.rotation.y=Math.atan2(nn.x,nn.y);rc.position.set(rp[0],rp[1],rp[2]);grp.add(rc);
+    // cross-gable
+    const uL=11.9*ku,uR=17.1*ku,uM=(uL+uR)/2,yA=yR+.3,gh=yA-yE,gw=uR-uL,gc=cvs(Math.round(gw*PPM),Math.round(gh*PPM)),gx=gc.getContext('2d'),G=(u,a,b,w,col)=>{gx.fillStyle=col;gx.fillRect(u*PPM,(gh-b)*PPM,w*PPM,(b-a)*PPM)};
+    gx.fillStyle='#f2f0e8';gx.fillRect(0,0,gc.width,gc.height);const cx=gw/2;G(cx-.7,.35,2.05,1.4,'#d6d2c5');G(cx-.5,.5,1.95,1.0,'#33414a');G(cx-.5,1.2,1.95,1.0,'#efeee8');G(cx-.8,2.05,2.2,1.6,'#cdc8b8');
+    const gt=new THREE.CanvasTexture(gc);gt.anisotropy=8;addMesh([...W3(uL,.02,yE),...W3(uR,.02,yE),...W3(uM,.02,yA)],[0,0,1,0,.5,1],mat(0xffffff,{map:gt,side:THREE.DoubleSide}));
+    addMesh([...W3(uL,-depth/2,yE),...W3(uR,-depth/2,yE),...W3(uM,-depth/2,yA)],null,mat(0xf0eee6,{side:THREE.DoubleSide}));
+    const gs=Math.hypot(gw/2+.35,gh),gl=(depth/2+.3)/.4;
+    [[uL-.35,uM,yE-.2],[uR+.35,uM,yE-.2]].forEach(([ue,um,ye])=>{const q=quad(W3(ue,.3,ye),W3(ue,-depth/2,ye),W3(um,-depth/2,yA+.05),W3(um,.3,yA+.05),gl,gs/.4);addMesh(q.pos,q.uv,rmat())});
+    // small iron balcony inside the gable
+    var gablePos=W3(uM,.02,yE+.5)}
+  // wrought-iron balconies on the upper floor (local x = along the facade to the right, z = outwards)
+  const th=Math.atan2(nn.x,nn.y),ic=cvs(128,64),ix=ic.getContext('2d');ix.strokeStyle='#4f8f80';ix.lineWidth=3;ix.strokeRect(1,3,126,58);ix.beginPath();for(let i=-64;i<128;i+=16){ix.moveTo(i,60);ix.lineTo(i+32,4);ix.moveTo(i+32,60);ix.lineTo(i,4)}ix.stroke();ix.fillStyle='#5f9a8c';ix.fillRect(0,0,128,6);ix.fillRect(0,56,128,8);
+  const balc=(p,BW,BD,corb,rh)=>{const g=new THREE.Group();g.position.set(p[0],p[1],p[2]);g.rotation.y=th;
+    const sl=new THREE.Mesh(new THREE.BoxGeometry(BW,.16,BD),mat(0xe0dccd));sl.position.set(0,-.08,BD/2);sl.castShadow=true;g.add(sl);
+    if(corb)[-.36,0,.36].forEach(f=>{const cb=new THREE.Mesh(new THREE.BoxGeometry(.38,.6,.55),mat(0xcdbf9f));cb.position.set(f*BW,-.46,.3);cb.castShadow=true;g.add(cb)});
+    const rail=(len,px,pz,ry)=>{const t=new THREE.CanvasTexture(ic);t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/1.1,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,rh),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));m.position.set(px,rh/2,pz);m.rotation.y=ry;g.add(m)};
+    rail(BW,0,BD-.03,0);[-1,1].forEach(s=>rail(BD,s*(BW/2-.03),BD/2,Math.PI/2));grp.add(g)};
+  WIN.forEach(o=>balc(W3(o.u*ku,.02,g0+GF),o.b,o.d,!!o.big,1.0));
+  balc(gablePos,2.2,.5,false,.8);
+  // teal awning over the supermarket + valance with the shop name
+  {const u0=17.8*ku,u1=L-.4,o1=1.5,yt=g0+3.15,yb=g0+2.5,yv=g0+2.1,pos=[],uv=[];
+    pos.push(...W3(u0,.05,yt),...W3(u1,.05,yt),...W3(u1,o1,yb),...W3(u0,.05,yt),...W3(u1,o1,yb),...W3(u0,o1,yb));uv.push(0,0,1,0,1,1,0,0,1,1,0,1);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat(0x17b394,{side:THREE.DoubleSide}));m.castShadow=true;grp.add(m);
+    const vc=cvs(512,40),vx=vc.getContext('2d');vx.fillStyle='#17b394';vx.fillRect(0,0,512,40);vx.fillStyle='#e8483a';vx.fillRect(0,33,512,7);vx.fillStyle='#fff';vx.font='italic bold 24px sans-serif';vx.textBaseline='middle';vx.fillText('SUPERMERCADO',20,16);vx.fillText('Meu Super',280,16);
+    const vt=new THREE.CanvasTexture(vc);vt.wrapS=THREE.RepeatWrapping;vt.repeat.set((u1-u0)/6,1);const p2=[...W3(u0,o1,yb),...W3(u1,o1,yb),...W3(u1,o1,yv),...W3(u0,o1,yb),...W3(u1,o1,yv),...W3(u0,o1,yv)],u2=[0,1,1,1,1,0,0,1,1,0,0,0];
+    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(p2,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(u2,2));g2.computeVertexNormals();
+    grp.add(new THREE.Mesh(g2,new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide})))}
+}
+try{buildMeuSuper()}catch(e){console.error('meusuper',e)}
 // ---- Praça de Touros (bullring): modelled from a Street View photo (Nov 2024): white panels between yellow pilasters, yellow plinth, low corrugated roof, flood masts, car apron, shrubs, pines, glass pavilion with a walkway
 const BLD=new THREE.Group(),BLW=new THREE.Group();scene.add(BLD,BLW);
 function buildBullring(){
