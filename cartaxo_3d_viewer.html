@@ -42,6 +42,28 @@ function H(x,z){let u=(x-DX0)/(DX1-DX0)*(DW-1),v=(z-DZ0)/(DZ1-DZ0)*(DH-1);u=Math
   // same two-triangle split as the terrain mesh (vertices sit on the DEM nodes), so everything placed with H() lies exactly on the rendered ground
   const i=u|0,j=v|0,fu=u-i,fv=v-j,g=(a,b)=>dem[b*DW+a]/10,ha=g(i,j),hb=g(i,j+1),hc=g(i+1,j+1),hd=g(i+1,j);
   return fu+fv<=1?ha+fu*(hd-ha)+fv*(hb-ha):hc+(1-fu)*(hb-hc)+(1-fv)*(hd-hc)}
+// ---- site levelling (glass pavilion, its terrace and the apron towards the court road): the 10 m DEM carries 0.3-0.8 m of noise here, which showed up as lumps in the paving and a wavy footway
+// on what is in reality an even, paved site. One plane is fitted to the DEM over the site (so the real fall towards the ring stays) and the DEM nodes are pulled onto it, easing out over 10 m.
+// Terrain mesh, ribbons, paving and furniture all read H(), so they all see the same smooth ground.
+(function levelSite(){
+  const bq=D.b[8533],rb=D.b[8672];if(!bq||!rb)return;
+  let cx=0,cz=0,n=0;for(let i=2;i<rb.length;i+=2){cx+=rb[i];cz+=rb[i+1];n++}cx/=n;cz/=n;
+  const q=[];for(let i=2;i<bq.length;i+=2)q.push([bq[i],bq[i+1]]);
+  let e0=[(q[2][0]+q[3][0])/2,(q[2][1]+q[3][1])/2],e1=[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2];
+  if(Math.hypot(e1[0]-cx,e1[1]-cz)<Math.hypot(e0[0]-cx,e0[1]-cz)){const t=e0;e0=e1;e1=t}
+  const LL=Math.hypot(e1[0]-e0[0],e1[1]-e0[1]),ax=(e1[0]-e0[0])/LL,az=(e1[1]-e0[1])/LL,px=e0[0]+ax*7.5,pz=e0[1]+az*7.5,sg=((-az)*(cx-px)+ax*(cz-pz)<0)?-1:1;
+  // pavilion frame: lx along the building, lz towards the ring (same frame as buildBullring)
+  const toL=(x,z)=>{const dx=x-px,dz=z-pz;return[dx*ax+dz*az,sg*(-az*dx+ax*dz)]},toW=(lx,lz)=>[px+lx*ax+lz*sg*(-az),pz+lx*az+lz*sg*ax];
+  const R=[-24,52,-13,15],F=10;   // core rectangle (building + terrace + apron to the road) and easing distance, metres
+  let m=0,Sx=0,Sz=0,Sh=0,Sxx=0,Szz=0,Sxz=0,Sxh=0,Szh=0;
+  for(let lx=R[0];lx<=R[1];lx++)for(let lz=R[2];lz<=R[3];lz++){const w=toW(lx,lz),h=H(w[0],w[1]);m++;Sx+=lx;Sz+=lz;Sh+=h;Sxx+=lx*lx;Szz+=lz*lz;Sxz+=lx*lz;Sxh+=lx*h;Szh+=lz*h}
+  const M=[[m,Sx,Sz],[Sx,Sxx,Sxz],[Sz,Sxz,Szz]],B=[Sh,Sxh,Szh],dt=a=>a[0][0]*(a[1][1]*a[2][2]-a[1][2]*a[2][1])-a[0][1]*(a[1][0]*a[2][2]-a[1][2]*a[2][0])+a[0][2]*(a[1][0]*a[2][1]-a[1][1]*a[2][0]),D0=dt(M);
+  const [pc,pa,pb]=[0,1,2].map(k=>dt(M.map((r,i)=>r.map((v,j)=>j==k?B[i]:v)))/D0);
+  const cw=(DX1-DX0)/(DW-1),ch=(DZ1-DZ0)/(DH-1),cs=[[R[0]-F,R[2]-F],[R[1]+F,R[2]-F],[R[1]+F,R[3]+F],[R[0]-F,R[3]+F]].map(c=>toW(c[0],c[1]));
+  const i0=Math.max(0,Math.floor((Math.min(...cs.map(c=>c[0]))-DX0)/cw)),i1=Math.min(DW-1,Math.ceil((Math.max(...cs.map(c=>c[0]))-DX0)/cw)),j0=Math.max(0,Math.floor((Math.min(...cs.map(c=>c[1]))-DZ0)/ch)),j1=Math.min(DH-1,Math.ceil((Math.max(...cs.map(c=>c[1]))-DZ0)/ch));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const l=toL(DX0+i*cw,DZ0+j*ch),d=Math.hypot(Math.max(R[0]-l[0],0,l[0]-R[1]),Math.max(R[2]-l[1],0,l[1]-R[3]));if(d>=F)continue;
+    const t=d/F,w=1-t*t*(3-2*t),h=dem[j*DW+i]/10,T=pc+pa*l[0]+pb*l[1];dem[j*DW+i]=Math.round((h+w*(T-h))*10)}
+})();
 // draped map: landuse, water, roads painted on a canvas, laid over the terrain
 function mapTex(gray){const W=4096,cvs=document.createElement('canvas');cvs.width=cvs.height=W;const c=cvs.getContext('2d'),sx=W/(X1-X0),sz=W/(Z1-Z0);
   const col=(n,g)=>gray?g:n;c.fillStyle=col('#9a9462','#9a9a9a');c.fillRect(0,0,W,W);
@@ -175,7 +197,7 @@ function addWin(pts,g0,h,kind,pa){let cx=0,cz=0;pts.forEach(p=>{cx+=p.x;cz+=p.y}
   for(let f=0;f<fl;f++)for(let k=0;k<n;k++){const s=.75+(k+.5)*(L-1.5)/n+.75,door=f==0&&k==0&&rn()<.6,w=door?.5:.45,y0=g0+f*3+(door?0:1),y1=y0+(door?2.1:1.4),
    x=p.x+tx*s+nx*.06,z=p.y+tz*s+nz*.06,kk=door?DOOR:GLASS,a=[x-tx*w,y0,z-tz*w],b=[x+tx*w,y0,z+tz*w],c=[x+tx*w,y1,z+tz*w],d=[x-tx*w,y1,z-tz*w];
    tri(QP,QC,a,b,c,kk);tri(QP,QC,a,c,d,kk)}}}
-let CAMP=null,TRIP=null;
+let CAMP=null,TRIP=null,BATP=null;
 // buildings that stand on a drawn road, plus one that does not exist in real life (small house beside the tribunal), are left out
 const GONE=new Set([12779,8672,8533]);
 {const SGc=new Map(),C=30;D.r.forEach(r=>{if(r[0]<5)return;const hw=r[0]/2-.6;for(let i=1;i+3<r.length;i+=2){const a=r[i],b=r[i+1],c=r[i+2],d=r[i+3];
@@ -188,7 +210,7 @@ const GONE=new Set([12779,8672,8533]);
     if(n&&h/n>=.06)GONE.add(bi)});console.log('BUILDINGS REMOVED',GONE.size)}
 
 D.b.forEach((b,bi)=>{
-  const kind=b[1],pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i],b[i+1]));let g0=0;pts.forEach(p=>g0+=H(p.x,p.y));g0/=pts.length;const h=g0+b[0];if(GONE.has(bi))return;if(kind==5){CAMP={pts,g0};return}if(bi==8813){TRIP={pts,g0};return}
+  const kind=b[1],pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i],b[i+1]));let g0=0;pts.forEach(p=>g0+=H(p.x,p.y));g0/=pts.length;const h=g0+b[0];if(GONE.has(bi))return;if(kind==5){CAMP={pts,g0};return}if(bi==8813){TRIP={pts,g0};return}if(bi==12654){BATP={pts,g0,h:b[0]};return}
   const wk=kind==2?col(0xd8cfbb):kind==3?col(0xe3d29a):kind==4?col(WH4[bi%3]):col(wall0[Math.floor(rn()*wall0.length)]),rk=kind==2?col(0x8a7f6e):kind==3?col(0xcdbb84):D.bc[bi]?new THREE.Color(D.bc[bi]):col(roof0[Math.floor(rn()*roof0.length)]);
   for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];
     wq(p,q,g0-3,kind==4?h+.4:h,wk)}
@@ -328,6 +350,70 @@ function buildTribunal(){if(!TRIP)return;const {pts}=TRIP,{A,e,n,at}=TL;let s3=5
   {const c=at(46,5),m=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.7,8),mat(0xb3281f));m.position.set(c[0],H(c[0],c[1])+.35,c[1]);scene.add(m)}
 }
 buildTribunal();
+// ---- Edificio at the start of Rua Batalhoz (BPI corner building, footprint 12654): modelled from one Street View photo, approximate.
+// Beige render with brick-orange tile columns, roller-shutter windows, stacked white-railed balconies (small ones on the long face, full-width ones on the short face), BPI/shop ground floor, concrete rafters on the roof.
+function buildBatalhoz(){if(!BATP)return;
+  const {pts,g0}=BATP,HM=BATP.h,mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let s4=23;const r4=()=>(s4=(s4*16807)%2147483647)/2147483647;
+  let Ar=0;for(let i=0;i<4;i++){const p=pts[i],q=pts[(i+1)%4];Ar+=p.x*q.y-q.x*p.y}const sg=Ar>0?1:-1;
+  const GF=4.1,FH=(HM-GF)/4,NF=4,PPM=40,y0=Math.min(...pts.map(p=>H(p.x,p.y)))-1.2,yT=g0+HM+.35,HT=yT-y0,OFF=g0-y0;
+  // faces: edge i runs pts[i] -> pts[i+1]; seen from outside the face reads right-to-left, so the left end is pts[i+1]
+  const faces=[0,1,2,3].map(i=>{const p=pts[i],q=pts[(i+1)%4],L=p.distanceTo(q),tx=(q.x-p.x)/L,tz=(q.y-p.y)/L;return{A:q,B:p,L,n:{x:sg*tz,y:-sg*tx},kind:i==0?'long':i==3?'short':'rear'}});
+  const orange=(x,u,a,b,w,R)=>{R(u,a,b,w,'#b9592a');for(let h=a;h<b;h+=.2)R(u,h,h+.025,w,'rgba(60,25,8,.30)');for(let v=u+.25;v<u+w;v+=.25)R(v,a,b,.02,'rgba(60,25,8,.22)');
+    for(let i=0;i<Math.round((b-a)*w*1.4);i++){const uu=u+r4()*(w-.25),hh=a+r4()*(b-a-.2);R(uu,hh,hh+.18,.25,r4()<.5?'rgba(235,140,80,.22)':'rgba(40,15,5,.20)')}};
+  function facade(f){const wM=f.L,kind=f.kind,W=Math.round(wM*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),Y=h=>(HT-(h+OFF))*PPM,R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*PPM,Y(b),w*PPM,(b-a)*PPM)};
+    R(0,-OFF,HM+.4,wM,'#ddcc9f');
+    for(let i=0;i<W*Hh/140;i++){x.fillStyle='rgba('+(110+r4()*30|0)+','+(95+r4()*25|0)+','+(60+r4()*20|0)+','+(.03+r4()*.06)+')';x.fillRect(r4()*W,r4()*Hh,2+r4()*8,1+r4()*5)}
+    const street=kind!='rear',NBY=Math.max(3,Math.round((wM-.95)/3.2)),cp=(wM-.95)/NBY,bw=cp-.95,CUT=kind=='long'?7.8:0;
+    if(street)for(let k=0;k<=NBY;k++)orange(x,k*cp,GF-.05,HM,.95,R);
+    for(let fl=0;fl<NF;fl++){const hb=GF+fl*FH;R(0,hb-.13,hb+.13,wM,'#e9e2ce');
+      for(let k=0;k<NBY;k++){const u0=street?k*cp+.95:k*cp+.6,w0=street?bw:cp-1.2,uc=u0+w0/2,door=kind=='short'||(kind=='long'&&(k==2||k==3)&&fl<3),ww=door?Math.min(w0-.5,1.7):1.5,sill=hb+(door?.05:.9),top=hb+2.25;
+        R(uc-ww/2-.07,sill-.07,top+.07,ww+.14,'#f4f1e7');R(uc-ww/2,sill,top,ww,'#2e3a43');
+        const sh=sill+(top-sill)*(door?.42:.38);R(uc-ww/2,sh,top,ww,'#efe9d8');for(let h=sh+.05;h<top;h+=.09)R(uc-ww/2,h,h+.012,ww,'rgba(120,110,90,.38)');
+        R(uc-ww/2-.05,top,top+.2,ww+.1,'#e9e3d0');if(door)R(uc-.02,sill,sh,.04,'#f4f1e7')}}
+    // ground floor
+    const glass=(u0,u1)=>{const n=Math.max(1,Math.round((u1-u0)/3.4)),bwid=(u1-u0)/n;
+      for(let i=0;i<n;i++){const ub=u0+i*bwid;R(ub,.15,GF-.3,bwid,'#9fb2ae');R(ub+.35,.15,GF-.3,.5,'rgba(255,255,255,.20)');R(ub+bwid*.55,.15,GF-.3,.05,'#3a4146');R(ub+.5,.5,1.6,.9,i%2?'#d8e3e8':'#7fb1c9')}
+      R(u0,2.35,3.1,u1-u0,'#142a50');
+      for(let i=0;i<n;i++){const ub=u0+i*bwid;x.fillStyle='#d6202e';x.fillRect((ub+.4)*PPM,Y(2.95),.5*PPM,.5*PPM);x.fillStyle='#fff';x.font='bold '+Math.round(.5*PPM)+'px sans-serif';x.textBaseline='top';x.fillText('BPI',(ub+1.0)*PPM,Y(2.95)+1)}
+      for(let i=0;i<=n;i++)R(Math.min(u1-.54,Math.max(u0,u0+i*bwid-.27)),0,GF-.25,.54,'#272a2e')};
+    if(kind=='long'){R(0,0,GF-.3,CUT,'#2b2723');for(let u=.6;u<CUT;u+=1.3)R(u,.15,GF-.3,.05,'#52483d');
+      [.4,2.9,5.4].forEach((u,i)=>{R(u,2.7,3.5,2.0,i==1?'#9ccf63':'#85b84c');R(u+.1,2.78,3.42,1.8,'#eaf3cd');x.fillStyle=i==1?'#6aa23a':'#3f7a2c';x.beginPath();x.arc((u+.55)*PPM,Y(3.1),.2*PPM,0,6.3);x.fill();x.fillRect((u+.9)*PPM,Y(3.2),.8*PPM,.08*PPM)});
+      R(CUT-.27,0,GF-.25,.54,'#272a2e');glass(CUT,wM-.95)}
+    else if(kind=='short')glass(.95,wM);
+    else{for(let u=.8;u<wM-1.6;u+=3.2){R(u,1.1,2.9,1.5,'#f4f1e7');R(u+.08,1.18,2.82,1.34,'#2e3a43');R(u+.08,2.0,2.82,1.34,'#efe9d8')}R(wM*.5-.6,0,2.2,1.2,'#5a3b2a')}
+    if(street)R(0,0,.1,wM,'#8d8574');
+    R(0,GF-.3,GF+.1,wM,'#d8d0bb');R(0,GF-.12,GF-.06,wM,'rgba(90,80,60,.35)');
+    R(0,HM-.12,HM+.4,wM,'#e5dccb');R(0,HM-.16,HM-.12,wM,'rgba(90,80,60,.35)');
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+  // walls
+  const grp=new THREE.Group();scene.add(grp);
+  faces.forEach(f=>{const t=facade(f),{A,B}=f,P=[A.x,y0,A.y,B.x,y0,B.y,B.x,yT,B.y,A.x,y0,A.y,B.x,yT,B.y,A.x,yT,A.y],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat(0xffffff,{map:t,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grp.add(m)});
+  // roof slab
+  {const rp=[];THREE.ShapeUtils.triangulateShape(pts.map(p=>p.clone()),[]).forEach(t=>t.forEach(k=>rp.push(pts[k].x,g0+HM,pts[k].y)));const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.computeVertexNormals();const rm=new THREE.Mesh(rg,mat(0xb8b2a4,{side:THREE.DoubleSide}));rm.receiveShadow=true;grp.add(rm)}
+  // balconies: cream slabs + white railings (alpha-tested bars)
+  const rc=cvs(64,64),rx=rc.getContext('2d');rx.fillStyle='#f6f4ee';rx.fillRect(0,2,64,6);rx.fillRect(0,54,64,5);for(let i=0;i<8;i++)rx.fillRect(i*8+2,8,3,46);
+  const rt=new THREE.CanvasTexture(rc);rt.wrapS=THREE.RepeatWrapping;rt.anisotropy=8;
+  const SP=[],RP2=[],RU2=[];
+  const bal=(f,ua,ub,hb,d)=>{const {A,B,L,n}=f,P=(u,off,hg)=>{const t=u/L;return[A.x+(B.x-A.x)*t+n.x*off,g0+hg,A.y+(B.y-A.y)*t+n.y*off]},sq=(arr,a,b,c,e)=>{arr.push(...a,...b,...c,...a,...c,...e)},th=.24;
+    sq(SP,P(ua,0,hb),P(ub,0,hb),P(ub,d,hb),P(ua,d,hb));sq(SP,P(ua,0,hb-th),P(ub,0,hb-th),P(ub,d,hb-th),P(ua,d,hb-th));
+    sq(SP,P(ua,d,hb-th),P(ub,d,hb-th),P(ub,d,hb),P(ua,d,hb));sq(SP,P(ua,0,hb-th),P(ua,d,hb-th),P(ua,d,hb),P(ua,0,hb));sq(SP,P(ub,0,hb-th),P(ub,d,hb-th),P(ub,d,hb),P(ub,0,hb));
+    const rail=(a,b,w)=>{const a0=[a[0],hb+g0,a[1]],b0=[b[0],hb+g0,b[1]];RP2.push(a0[0],a0[1],a0[2],b0[0],b0[1],b0[2],b0[0],a0[1]+1,b0[2],a0[0],a0[1],a0[2],b0[0],a0[1]+1,b0[2],a0[0],a0[1]+1,a0[2]);RU2.push(0,0,w,0,w,1,0,0,w,1,0,1)};
+    const a1=P(ua,d,0),b1=P(ub,d,0),a2=P(ua,0,0),b2=P(ub,0,0);
+    rail([a1[0],a1[2]],[b1[0],b1[2]],ub-ua);rail([a2[0],a2[2]],[a1[0],a1[2]],d);rail([b2[0],b2[2]],[b1[0],b1[2]],d)};
+  const LG=faces[0],SH=faces[3],cpL=(LG.L-.95)/Math.max(3,Math.round((LG.L-.95)/3.2));
+  for(let fl=0;fl<3;fl++)bal(LG,2*cpL+.65,3*cpL+.95+(cpL-.95)+.3,GF+fl*FH,1.0);
+  for(let fl=0;fl<NF;fl++)bal(SH,0,SH.L,GF+fl*FH,1.3);
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat(0xe6dfcc,{side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grp.add(m)}
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(RP2,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(RU2,2));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:rt,transparent:true,alphaTest:.4,side:THREE.DoubleSide,color:0xffffff}));m.castShadow=false;grp.add(m)}
+  // roof: concrete rafters rising inwards along the street faces + a ridge beam
+  const bm2=(cx,cy,cz,len,ry,rxA,w,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,len),mat(0xdcd6c6));m.rotation.order='YXZ';m.rotation.y=ry;m.rotation.x=rxA;m.position.set(cx,cy,cz);m.castShadow=true;grp.add(m)};
+  [LG,SH].forEach(f=>{const {A,B,L,n}=f,pitch=1.15,nr=Math.floor(L/pitch),din={x:-n.x,y:-n.y},ry=Math.atan2(din.x,din.y),inset=.35,run=2.2,rise=1.0,len=Math.hypot(run,rise),tilt=-Math.atan2(rise,run);
+    for(let i=0;i<=nr;i++){const t=(.15+i*(L-.3)/nr)/L,px=A.x+(B.x-A.x)*t,pz=A.y+(B.y-A.y)*t;bm2(px+din.x*(inset+run/2),g0+HM+.35+rise/2,pz+din.y*(inset+run/2),len,ry,tilt,.2,.28)}
+    const ex=inset+run,mx=(A.x+B.x)/2+din.x*ex,mz=(A.y+B.y)/2+din.y*ex,rb=new THREE.Mesh(new THREE.BoxGeometry(.28,.3,L-.3),mat(0xdcd6c6));rb.position.set(mx,g0+HM+.35+rise+.1,mz);rb.rotation.y=Math.atan2(B.x-A.x,B.y-A.y);rb.castShadow=true;grp.add(rb)});
+}
+try{buildBatalhoz()}catch(e){console.error('batalhoz',e)}
 // ---- Praça de Touros (bullring): modelled from a Street View photo (Nov 2024): white panels between yellow pilasters, yellow plinth, low corrugated roof, flood masts, car apron, shrubs, pines, glass pavilion with a walkway
 const BLD=new THREE.Group(),BLW=new THREE.Group();scene.add(BLD,BLW);
 function buildBullring(){
@@ -466,6 +552,15 @@ function buildBullring(){
         const bk=new THREE.Mesh(new THREE.BoxGeometry(.06,.45,.45),mat(0xb33b2a));bk.position.set(xl+(dx>0?.2:-.2),ct+.22,zl);g.add(bk)})}
     // white parasols over two of the tables
     [1,3].forEach(i=>{const tx=-5.2+i*2.7,TZ=zc(tx)+HWK+3,[lo,hi]=GR(tx-.1,tx+.1,TZ-.1,TZ+.1),pb=lo+PV-.1-FL,pt=hi+PV+2.5-FL,po=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,pt-pb,6),mat(0x777b7e));po.position.set(tx,(pt+pb)/2,TZ);const un=new THREE.Mesh(new THREE.ConeGeometry(1.9,.5,12),mat(0xf6f6f2,{side:THREE.DoubleSide}));un.position.set(tx,pt+.05,TZ);g.add(po,un)});
+    // ---- plaza between the end of the pavilion and the road towards the court (the paved corner marked on the aerial photo): paved like the terrace, with the same cafe set (white tables, red chairs, white parasols).
+    // It keeps clear of the footway (z ~ 4.6) and of the road kerb; every foot finds its own ground exactly as on the terrace.
+    {const f0=x=>Math.max(zc(x)+HWK,5.9);
+      drape2(-23,-8.5,f0,x=>f0(x)+10.5,21,.5,mat(0xd9d5ca,Object.assign({map:pvt},po2)),(lx,lz)=>[lx*.5,lz*.5]);
+      const SET=[];[-11.5,-15.5,-19.5].forEach((tx,ci)=>[3.1,7.3].forEach((off,ri)=>SET.push({tx,TZ:f0(tx)+off,alt:(ci+ri)%2==1})));
+      SET.forEach(({tx,TZ,alt})=>{const [lo,hi]=GR(tx-.55,tx+.55,TZ-.55,TZ+.55),b=lo+PV-.06-FL,t=hi+PV+.78-FL,tb=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,t-b,10),mat(0xf2f2ee));tb.position.set(tx,(t+b)/2,TZ);g.add(tb);
+        (alt?[[.32,-.85],[-.32,.85]]:[[-.85,.32],[.85,-.32]]).forEach(([dx,dz])=>{const xl=tx+dx,zl=TZ+dz,[l2,h2]=GR(xl-.23,xl+.23,zl-.23,zl+.23),cb=l2+PV-.06-FL,ct=h2+PV+.46-FL,ch=new THREE.Mesh(new THREE.BoxGeometry(.45,ct-cb,.45),mat(0xb33b2a));ch.position.set(xl,(ct+cb)/2,zl);g.add(ch);
+          const bk=new THREE.Mesh(alt?new THREE.BoxGeometry(.45,.45,.06):new THREE.BoxGeometry(.06,.45,.45),mat(0xb33b2a));bk.position.set(xl+(alt?0:(dx>0?.2:-.2)),ct+.22,zl+(alt?(dz>0?.2:-.2):0));g.add(bk)})});
+      [1,4].forEach(k=>{const {tx,TZ}=SET[k],[lo,hi]=GR(tx-.1,tx+.1,TZ-.1,TZ+.1),pb=lo+PV-.1-FL,pt=hi+PV+2.5-FL,po=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,pt-pb,6),mat(0x777b7e));po.position.set(tx,(pt+pb)/2,TZ);const un=new THREE.Mesh(new THREE.ConeGeometry(1.9,.5,12),mat(0xf6f6f2,{side:THREE.DoubleSide}));un.position.set(tx,pt+.05,TZ);g.add(po,un)})}
     g.rotation.y=Math.atan2(-az,ax);if(sz<0)g.scale.z=-1;
     put(g,pxm,pzm,FL-H(pxm,pzm))}
 }
