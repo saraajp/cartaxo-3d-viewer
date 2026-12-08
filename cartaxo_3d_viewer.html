@@ -197,7 +197,7 @@ function addWin(pts,g0,h,kind,pa){let cx=0,cz=0;pts.forEach(p=>{cx+=p.x;cz+=p.y}
   for(let f=0;f<fl;f++)for(let k=0;k<n;k++){const s=.75+(k+.5)*(L-1.5)/n+.75,door=f==0&&k==0&&rn()<.6,w=door?.5:.45,y0=g0+f*3+(door?0:1),y1=y0+(door?2.1:1.4),
    x=p.x+tx*s+nx*.06,z=p.y+tz*s+nz*.06,kk=door?DOOR:GLASS,a=[x-tx*w,y0,z-tz*w],b=[x+tx*w,y0,z+tz*w],c=[x+tx*w,y1,z+tz*w],d=[x-tx*w,y1,z-tz*w];
    tri(QP,QC,a,b,c,kk);tri(QP,QC,a,c,d,kk)}}}
-let CAMP=null,TRIP=null,BATP=null,MARP=null,SUPP=null;
+let CAMP=null,TRIP=null,BATP=null,MARP=null,SUPP=null,CORP=null,SHOPP=null,TALLP=null;
 // buildings that stand on a drawn road, plus one that does not exist in real life (small house beside the tribunal), are left out
 const GONE=new Set([12779,8672,8533]);
 {const SGc=new Map(),C=30;D.r.forEach(r=>{if(r[0]<5)return;const hw=r[0]/2-.6;for(let i=1;i+3<r.length;i+=2){const a=r[i],b=r[i+1],c=r[i+2],d=r[i+3];
@@ -210,7 +210,7 @@ const GONE=new Set([12779,8672,8533]);
     if(n&&h/n>=.06)GONE.add(bi)});console.log('BUILDINGS REMOVED',GONE.size)}
 
 D.b.forEach((b,bi)=>{
-  const kind=b[1],pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i],b[i+1]));let g0=0;pts.forEach(p=>g0+=H(p.x,p.y));g0/=pts.length;const h=g0+b[0];if(GONE.has(bi))return;if(kind==5){CAMP={pts,g0};return}if(bi==8813){TRIP={pts,g0};return}if(bi==12654){BATP={pts,g0,h:b[0]};return}if(bi==8661){MARP={pts,g0,h:b[0]};return}if(bi==8662){SUPP={pts,g0,h:b[0]};return}
+  const kind=b[1],pts=[];for(let i=2;i<b.length;i+=2)pts.push(new THREE.Vector2(b[i],b[i+1]));let g0=0;pts.forEach(p=>g0+=H(p.x,p.y));g0/=pts.length;const h=g0+b[0];if(GONE.has(bi))return;if(kind==5){CAMP={pts,g0};return}if(bi==8813){TRIP={pts,g0};return}if(bi==12654){BATP={pts,g0,h:b[0]};return}if(bi==8661){MARP={pts,g0,h:b[0]};return}if(bi==8662){SUPP={pts,g0,h:b[0]};return}if(bi==12650){CORP={pts,g0,h:b[0]};return}if(bi==12604){SHOPP={pts,g0,h:b[0]};return}if(bi==8655){TALLP={pts,g0,h:b[0]};return}if(bi==12195){return}
   const wk=kind==2?col(0xd8cfbb):kind==3?col(0xe3d29a):kind==4?col(WH4[bi%3]):col(wall0[Math.floor(rn()*wall0.length)]),rk=kind==2?col(0x8a7f6e):kind==3?col(0xcdbb84):D.bc[bi]?new THREE.Color(D.bc[bi]):col(roof0[Math.floor(rn()*roof0.length)]);
   for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];
     wq(p,q,g0-3,kind==4?h+.4:h,wk)}
@@ -572,6 +572,256 @@ function buildMeuSuper(){if(!SUPP)return;
     grp.add(new THREE.Mesh(g2,new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide})))}
 }
 try{buildMeuSuper()}catch(e){console.error('meusuper',e)}
+// ---- Low shop building across the road from the BPI building (footprint 12650, start of Rua Batalhoz): modelled from one Street View photo, approximate.
+// Single-storey white-rendered building, wall ~4.5 m, big red-tile hipped roof, red-framed dormer, shops (Optica/"Smart-Eng" bags shop with red awning, azulejo walls,
+// green door, "Loja Manuel D'Agua - Tecidos" with green awnings and wooden-shuttered window). The street face = the longest edge (the one facing the road to the BPI building).
+// The photographed stretch (~27 m) is laid along the south end of the building (the 4 walls facing the road junction, ~28.5 m in total); change CHAIN below to move it.
+function buildCorner(){if(!CORP)return;
+  const {pts,g0}=CORP,HW=4.5,RH=Math.max(CORP.h-HW,3.2),KK=.36,PPM=40,mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let s7=53;const r7=()=>(s7*16807%2147483647)/2147483647,rr=()=>(s7=(s7*16807)%2147483647)/2147483647;
+  const n=pts.length;let Ar=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];Ar+=p.x*q.y-q.x*p.y}const sg=Ar>0?1:-1;
+  const y0=Math.min(...pts.map(p=>H(p.x,p.y)))-1.0,yE=g0+HW,yT=yE+.1,HT=yT-y0,OFF=g0-y0;
+  const faces=pts.map((p,i)=>{const q=pts[(i+1)%n],L=p.distanceTo(q),tx=(q.x-p.x)/L,tz=(q.y-p.y)/L,nrm={x:sg*tz,y:-sg*tx};return{A:sg>0?q:p,B:sg>0?p:q,L,n:nrm}});
+  const CHAIN=[5,6,7,8];   // <- footprint edges that form the shop front (south end, facing the junction); change these indices to move the shops to other walls
+  const segs=[];{const ord=sg<0?CHAIN:CHAIN.slice().reverse();let off=0;ord.forEach(i=>{segs.push({i,f:faces[i],off});off+=faces[i].L})}
+  const S=segs.reduce((a,q)=>a+q.f.L,0),SPAN=Math.min(27.5,S-.4),U0=(S-SPAN)/2,SC=67,SCX=1845/SPAN;
+  faces.forEach((f,i)=>{const q=segs.find(q=>q.i==i);f.kind=q?'front':'side';f.off=q?q.off:0;f.isWok=(i==9)});   // wall 9 = the long wall along the road (Wokgmi restaurant wall)
+  const W3s=(q,u,v,y)=>[q.f.A.x+q.f.n.y*u+q.f.n.x*v,y,q.f.A.y-q.f.n.x*u+q.f.n.y*v],segAt=u=>segs.find(q=>u>=q.off&&u<=q.off+q.f.L)||segs[segs.length-1];
+  const PX=p=>U0+p/SCX,PH=y=>(525-y)/SC;
+  function facade(f){const wM=f.L,W=Math.round(wM*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),Y=h=>(HT-(h+OFF))*PPM,R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*PPM,Y(b),w*PPM,(b-a)*PPM)};
+    const Q=(x0,y0_,x1,y1_,col)=>R(PX(x0),PH(y1_),PH(y0_),(x1-x0)/SCX,col),T=(s,px,py)=>x.fillText(s,PX(px)*PPM,Y(PH(py)));
+    R(0,-OFF,HW+.1,wM,'#f4f3ee');
+    for(let i=0;i<W*Hh/150;i++){x.fillStyle='rgba('+(120+rr()*40|0)+','+(115+rr()*35|0)+','+(100+rr()*30|0)+','+(.03+rr()*.07)+')';x.fillRect(rr()*W,rr()*Hh,2+rr()*9,1+rr()*6)}
+    R(0,0,.2,wM,'#8d8574');R(0,HW-.3,HW+.1,wM,'#fbfbf8');R(0,HW-.33,HW-.3,wM,'rgba(90,80,60,.3)');
+    if(f.kind=='front'){x.save();x.translate(-f.off*PPM,0);
+      // dark entrance + ALI telemoveis window
+      Q(10,385,90,525,'#2a2d33');Q(10,362,92,400,'#f2f2f2');Q(115,355,175,460,'#cfd6da');Q(125,365,170,455,'#6f8794');Q(178,375,222,450,'#7a3a8a');
+      // blue-grey azulejo band on the left wall
+      Q(95,300,335,355,'#c9d6dc');for(let py=300;py<355;py+=14)for(let px=95+((py/14)%2)*7;px<335;px+=14)Q(px,py,px+6,py+6,'#8fa7b4');
+      // Smart-Eng / bags shop: dark glass, red base, items, red awning drawn on the wall behind
+      Q(330,410,535,525,'#2d2b2e');Q(330,485,535,525,'#c8321e');[345,405,460].forEach((px,i)=>Q(px,430+i*8,px+45,485,['#3b4a6b','#7a2f2f','#2f4b3b'][i]));
+      // azulejo wall + glass door
+      Q(545,320,612,520,'#eef2f4');for(let py=320;py<520;py+=16)for(let px=548+((py/16)%2)*8;px<612;px+=16)Q(px,py,px+7,py+7,'#5f86ad');
+      Q(612,350,690,525,'#6e7479');Q(620,358,682,520,'#303a40');Q(628,358,676,388,'#e9e9e4');Q(690,330,745,525,'#f4f3ee');
+      // middle wall: narrow green door, green door with glass, window
+      Q(758,365,790,525,'#2f6a58');Q(762,370,786,470,'#cfd5d3');
+      Q(918,360,1002,535,'#2f6a58');Q(925,366,995,480,'#2b3338');Q(930,372,990,440,'#d9dcd8');Q(925,480,995,530,'#2f6a58');
+      Q(1135,400,1250,480,'#e9e7df');Q(1142,408,1243,472,'#aeb7ba');
+      // Loja Manuel D'Agua shop
+      Q(1290,375,1522,540,'#2f6a58');Q(1298,382,1362,482,'#d9d7cc');Q(1368,382,1512,482,'#3a4348');for(let px=1380;px<1505;px+=28)Q(px,390,px+16,478,'#e6e4dc');Q(1298,482,1512,535,'#2f6a58');
+      Q(1560,372,1695,492,'#e9e7df');Q(1568,380,1688,486,'#c98a52');for(let py=382;py<486;py+=9)Q(1568,py,1688,py+2,'rgba(80,40,10,.4)');
+      x.restore();
+    }else if(f.isWok){
+      // Wokgmi restaurant wall (Street View photo): white large tiles, two dark doors, four poster windows; awnings are added in 3D below. Photo span 14 m, starting 1.5 m from the corner at the entrance of Rua Batalhoz.
+      const nearA=Math.hypot(f.A.x+170,f.A.y-131.6)<Math.hypot(f.B.x+170,f.B.y-131.6),SPw=14,U0w=nearA?1.5:f.L-SPw-1.5,SXw=1918/SPw,PXw=pp=>U0w+pp/SXw,PHw=yy=>(640-yy)/137,Qw=(x0,y0_,x1,y1_,col)=>R(PXw(x0),PHw(y1_),PHw(y0_),(x1-x0)/SXw,col);f.U0w=U0w;
+      R(0,-OFF,HW+.1,wM,'#f3f2ed');x.fillStyle='rgba(120,115,105,.22)';for(let u=0;u<wM;u+=.72)x.fillRect(u*PPM,Y(HW),1,(HW+OFF)*PPM);for(let hh=0;hh<HW;hh+=.55)x.fillRect(0,Y(hh),W,1);
+      R(0,0,.18,wM,'#8d8574');R(0,HW-.5,HW,wM,'#f7f6f1');R(0,HW-.52,HW-.5,wM,'rgba(90,80,60,.3)');R(0,HW-.12,HW+.1,wM,'#c9603a');
+      Qw(0,585,230,640,'#9b9b99');Qw(355,585,540,640,'#9b9b99');Qw(650,585,725,640,'#9b9b99');
+      [[235,368],[528,652]].forEach(([a,b])=>{Qw(a,300,b,640,'#3d4247');Qw(a+12,312,b-12,632,'#262b30');Qw(a+14,420,b-14,628,'#d8d09a')});Qw(262,468,310,500,'#f2f2ec');
+      [[815,955,'#7a4a2a'],[1102,1240,'#8a4a22'],[1390,1522,'#6d7a78'],[1690,1810,'#8c6a50']].forEach(([a,b,col],i)=>{Qw(a-6,340,b+6,636,'#e9e8e2');Qw(a,350,b,630,col);
+        for(let k=0;k<18;k++){const px=a+rr()*(b-a-26),py=380+rr()*230;Qw(px,py,px+22+rr()*10,py+20+rr()*10,['#d98a3a','#b03a22','#e6c46a','#6a8a3a','#f0e0c0','#8a2a1a'][k%6])}
+        if(i<2){Qw(a+10,375,b-10,430,'#f4f1ea');x.fillStyle='#3a3a3a';x.font='bold '+Math.round(.17*PPM)+'px serif';x.textBaseline='middle';x.fillText('WOKGMI',PXw(a+25)*PPM,Y(PHw(395)))}});
+    }else{for(let u=2;u<wM-1.5;u+=3.4){R(u,.9,2.5,1.2,'#f4f1e7');R(u+.08,.98,2.42,1.04,'#2e3a43')}}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+  const grp=new THREE.Group();scene.add(grp);
+  faces.forEach(f=>{const t=facade(f),{A,B}=f,P=[A.x,y0,A.y,B.x,y0,B.y,B.x,yT,B.y,A.x,y0,A.y,B.x,yT,B.y,A.x,yT,A.y],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat(0xffffff,{map:t,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grp.add(m)});
+  // hipped red-tile roof: height = min(RH, KK x distance to the wall line), so ridges and hips follow the footprint
+  {const dist=(px,pz)=>{let m=1e9;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n],dx=b.x-a.x,dz=b.y-a.y,l2=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((px-a.x)*dx+(pz-a.y)*dz)/l2));m=Math.min(m,Math.hypot(a.x+u*dx-px,a.y+u*dz-pz))}return m};
+    const hh=(px,pz)=>Math.min(RH,KK*dist(px,pz)),NN=8,pos=[],uv=[],tris=THREE.ShapeUtils.triangulateShape(pts.map(p=>p.clone()),[]);
+    const pt=(a,b,c,i,j)=>{const px=a.x+(b.x-a.x)*i/NN+(c.x-a.x)*j/NN,pz=a.y+(b.y-a.y)*i/NN+(c.y-a.y)*j/NN;return[px,yE-.02+hh(px,pz),pz]};
+    tris.forEach(t=>{const a=pts[t[0]],b=pts[t[1]],c=pts[t[2]];for(let i=0;i<NN;i++)for(let j=0;j<NN-i;j++){const p1=pt(a,b,c,i,j),p2=pt(a,b,c,i+1,j),p3=pt(a,b,c,i,j+1);pos.push(...p1,...p2,...p3);if(i+j<NN-1){const p4=pt(a,b,c,i+1,j+1);pos.push(...p2,...p4,...p3)}}});
+    for(let i=0;i<pos.length;i+=3)uv.push(pos[i]/3.2,pos[i+2]/3.2);
+    const tc=cvs(64,64),tx=tc.getContext('2d');tx.fillStyle='#c4552f';tx.fillRect(0,0,64,64);for(let i=0;i<64;i+=8){tx.fillStyle='rgba(70,25,10,.35)';tx.fillRect(0,i,64,1);tx.fillStyle='rgba(235,150,110,.2)';tx.fillRect(i,0,1,64)}
+    const rt=new THREE.CanvasTexture(tc);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.anisotropy=8;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:rt,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grp.add(m)}
+  // red-framed dormer, iron railing and AC unit above the middle section
+  {const uc=PX(910),sq=segAt(uc),dw=2.2,dh=1.7,dd=2.4,v0=-.5,th=Math.atan2(sq.f.n.x,sq.f.n.y),g=new THREE.Group(),p=W3s(sq,uc-sq.off,v0,yE);g.position.set(p[0],p[1],p[2]);g.rotation.y=th;
+    const wc=cvs(88,68),wx=wc.getContext('2d');wx.fillStyle='#b81e24';wx.fillRect(0,0,88,68);wx.fillStyle='#f4f4ee';wx.fillRect(10,8,68,52);wx.fillStyle='#8fb2cc';wx.fillRect(13,11,29,46);wx.fillRect(46,11,29,46);
+    const ft=new THREE.CanvasTexture(wc);const fr=new THREE.Mesh(new THREE.PlaneGeometry(dw,dh),mat(0xffffff,{map:ft,side:THREE.DoubleSide}));fr.position.set(0,dh/2,0);fr.castShadow=true;g.add(fr);
+    const red=mat(0xb81e24,{side:THREE.DoubleSide});[-1,1].forEach(s=>{const sd=new THREE.Mesh(new THREE.PlaneGeometry(dd,dh),red);sd.rotation.y=Math.PI/2;sd.position.set(s*dw/2,dh/2,-dd/2);g.add(sd)});
+    const rh=.9,rl=Math.hypot(dw/2+.15,rh),ang=Math.atan2(rh,dw/2+.15);[-1,1].forEach(s=>{const rf=new THREE.Mesh(new THREE.BoxGeometry(rl,.08,dd+.4),mat(0xa8281f));rf.position.set(s*(dw/4+.07),dh+rh/2+.02,-dd/2+.1);rf.rotation.z=-s*ang;rf.castShadow=true;g.add(rf)});
+    const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.Float32BufferAttribute([-dw/2,dh,0,dw/2,dh,0,0,dh+rh,0],3));tri.computeVertexNormals();g.add(new THREE.Mesh(tri,red));grp.add(g);
+    // railing along the wall top
+    const rc=cvs(128,32),rx=rc.getContext('2d');rx.strokeStyle='#2f3a37';rx.lineWidth=3;rx.strokeRect(1,2,126,28);for(let i=6;i<128;i+=10){rx.beginPath();rx.moveTo(i,2);rx.lineTo(i,30);rx.stroke()}
+    const rt2=new THREE.CanvasTexture(rc);rt2.wrapS=THREE.RepeatWrapping;segs.forEach(q=>{const ua=Math.max(PX(745),q.off),ub=Math.min(PX(1010),q.off+q.f.L);if(ub-ua<.1)return;const len=ub-ua,t2=rt2.clone();t2.needsUpdate=true;t2.repeat.set(len/1.2,1);const rp=W3s(q,(ua+ub)/2-q.off,-.1,yE+.45),rm=new THREE.Mesh(new THREE.PlaneGeometry(len,.9),new THREE.MeshLambertMaterial({map:t2,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));rm.position.set(rp[0],rp[1],rp[2]);rm.rotation.y=Math.atan2(q.f.n.x,q.f.n.y);grp.add(rm)});
+    const acq=segAt(PX(975)),ac=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.35),mat(0xeeeeea)),ap=W3s(acq,PX(975)-acq.off,-.5,yE+.5);ac.position.set(ap[0],ap[1],ap[2]);ac.rotation.y=Math.atan2(acq.f.n.x,acq.f.n.y);grp.add(ac)}
+  // awnings: one quad per wall segment they cross (local frame: x along the wall, z outwards)
+  const awn=(p0,p1,yt,yb,o1,vh,col,txt,tcol)=>{const u0=PX(p0),u1=PX(p1),vc=cvs(512,48),vx=vc.getContext('2d');vx.fillStyle='#'+col.toString(16).padStart(6,'0');vx.fillRect(0,0,512,48);vx.fillStyle=tcol;vx.font='bold 28px sans-serif';vx.textBaseline='middle';vx.textAlign='center';vx.fillText(txt,256,24);const vt=new THREE.CanvasTexture(vc);
+    segs.forEach(q=>{const ua=Math.max(u0,q.off),ub=Math.min(u1,q.off+q.f.L);if(ub-ua<.05)return;const a=ua-q.off,b=ub-q.off,pos=[...W3s(q,a,.05,g0+yt),...W3s(q,b,.05,g0+yt),...W3s(q,b,o1,g0+yb),...W3s(q,a,.05,g0+yt),...W3s(q,b,o1,g0+yb),...W3s(q,a,o1,g0+yb)],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+      const m=new THREE.Mesh(g,mat(col,{side:THREE.DoubleSide}));m.castShadow=true;grp.add(m);
+      const p2=[...W3s(q,a,o1,g0+yb),...W3s(q,b,o1,g0+yb),...W3s(q,b,o1,g0+yb-vh),...W3s(q,a,o1,g0+yb),...W3s(q,b,o1,g0+yb-vh),...W3s(q,a,o1,g0+yb-vh)],f0=(ua-u0)/(u1-u0),f1=(ub-u0)/(u1-u0),g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(p2,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute([f0,1,f1,1,f1,0,f0,1,f1,0,f0,0],2));g2.computeVertexNormals();
+      grp.add(new THREE.Mesh(g2,new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide})))})};
+  awn(250,535,3.05,2.15,1.1,.4,0xc8321e,'Malas e Bagagens','#fff');
+  awn(1110,1560,3.9,2.6,1.3,.5,0x3c9b60,"LOJA MANUEL D'ÁGUA",'#fff');awn(1555,1770,3.9,2.6,1.3,.5,0x3c9b60,'TECIDOS','#fff');
+  // black awnings of the Wokgmi wall (3D)
+  {const f9=faces[9],U0w=f9.U0w,SXw=1918/14,W3w=(u,v,y)=>[f9.A.x+f9.n.y*u+f9.n.x*v,y,f9.A.y-f9.n.x*u+f9.n.y*v],mk=(pos,uv,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.castShadow=true;grp.add(me)};
+    const awnw=(p0,p1,txt)=>{const u0=U0w+p0/SXw,u1=U0w+p1/SXw,yt=3.05,yb=2.2,o1=.95,vh=.35,vc=cvs(256,40),vx=vc.getContext('2d');vx.fillStyle='#232325';vx.fillRect(0,0,256,40);vx.fillStyle='#e8e8e8';vx.font='bold 22px sans-serif';vx.textAlign='right';vx.textBaseline='middle';vx.fillText(txt,246,21);const vt=new THREE.CanvasTexture(vc);
+      mk([...W3w(u0,.05,g0+yt),...W3w(u1,.05,g0+yt),...W3w(u1,o1,g0+yb),...W3w(u0,.05,g0+yt),...W3w(u1,o1,g0+yb),...W3w(u0,o1,g0+yb)],null,mat(0x232325,{side:THREE.DoubleSide}));
+      mk([...W3w(u0,o1,g0+yb),...W3w(u1,o1,g0+yb),...W3w(u1,o1,g0+yb-vh),...W3w(u0,o1,g0+yb),...W3w(u1,o1,g0+yb-vh),...W3w(u0,o1,g0+yb-vh)],[0,1,1,1,1,0,0,1,1,0,0,0],new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide}))};
+    awnw(755,980,'RESTAURANTE');awnw(1078,1335,'BUFFET');awnw(1365,1695,'RESTAURANTE');awnw(1660,1918,'')}
+}
+try{buildCorner()}catch(e){console.error('corner',e)}
+// ---- Rua Batalhoz: small shop building (footprint 12604) and tall brown building (footprint 8655), modelled from one Street View photo (2025), approximate.
+// Shop building (L-shaped front wrapping the road corner): 3 shops facing the street (red "Informatica", white/yellow "My Gift" with cream awning, "Artiflor" with lime-green awning), red-tile pitched roof along the street with white scalloped eaves.
+// Tall building (front on the wall facing the road): ground-floor white pilotis arcade, brown/tan ribbed front with shuttered windows, blank white side wall, brown cornice, low mono-pitch roof sloping to the rear.
+function batHelpers(P){const {pts,g0}=P,n=pts.length,mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let Ar=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];Ar+=p.x*q.y-q.x*p.y}const sg=Ar>0?1:-1;
+  const faces=pts.map((p,i)=>{const q=pts[(i+1)%n],L=p.distanceTo(q),tx=(q.x-p.x)/L,tz=(q.y-p.y)/L;return{A:sg>0?q:p,B:sg>0?p:q,L,n:{x:sg*tz,y:-sg*tx},mx:(p.x+q.x)/2,mz:(p.y+q.y)/2}});
+  const roadD=(x,z)=>{let m=1e9;D.r.forEach(r=>{if(r[0]<3)return;for(let i=1;i+3<r.length;i+=2){const a=r[i],b=r[i+1],dx=r[i+2]-a,dz=r[i+3]-b,l2=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/l2));m=Math.min(m,Math.hypot(a+u*dx-x,b+u*dz-z)-r[0]/2)}});return m};
+  const y0=Math.min(...pts.map(p=>H(p.x,p.y)))-1.0;
+  const addMesh=(grp,pos,uv,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;grp.add(me);return me};
+  const tileMat=col=>{const tc=cvs(64,64),tx=tc.getContext('2d');tx.fillStyle=col;tx.fillRect(0,0,64,64);for(let i=0;i<64;i+=8){tx.fillStyle='rgba(60,20,10,.35)';tx.fillRect(0,i,64,1);tx.fillStyle='rgba(235,150,110,.18)';tx.fillRect(i,0,1,64)}const t=new THREE.CanvasTexture(tc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide})};
+  return{pts,g0,n,mat,cvs,sg,faces,roadD,y0,addMesh,tileMat}}
+function buildShops(){if(!SHOPP)return;
+  // Footprint re-made: a 13 x 6.5 m rectangle in line with the tall building's wall along the N114, right next to it (the original footprint ran the wrong way, along the side road).
+  SHOPP.pts=[[-209.5,70.7],[-200.9,80.5],[-196.0,76.2],[-204.6,66.4]].map(([x,z])=>new THREE.Vector2(x,z));SHOPP.g0=SHOPP.pts.reduce((a,p)=>a+H(p.x,p.y),0)/4;
+  const h=batHelpers(SHOPP),{pts,g0,mat,cvs,faces,roadD,y0,addMesh,tileMat}=h,HW=3.2,RISE=1.1,PPM=50,yE=g0+HW,yT=yE+.05,HT=yT-y0,OFF=g0-y0;
+  let s8=17;const rr=()=>(s8=(s8*16807)%2147483647)/2147483647;
+  // The shop front is the long wall facing the N114 (south-west), in line with the tall building next to it.
+  // CHAIN lists the footprint edges from left to right as seen from outside; change it to move the shops to other walls.
+  const CHAIN=[0],segs=[];{let off=0;CHAIN.forEach(i=>{segs.push({i,f:faces[i],off});off+=faces[i].L})}
+  const S=segs.reduce((a,q)=>a+q.f.L,0),U0=0,KS=segs[0].f.L/17.8;   // the 17.8 m photographed front is squeezed to fit the wall
+  faces.forEach((f,i)=>{const q=segs.find(q=>q.i==i);f.kind=q?'front':'side';f.off=q?q.off:0});
+  const W3s=(q,u,v,y)=>[q.f.A.x+q.f.n.y*u+q.f.n.x*v,y,q.f.A.y-q.f.n.x*u+q.f.n.y*v];
+  const FR=faces[CHAIN[CHAIN.length-1]],nn=FR.n,rd={x:nn.y,y:-nn.x},L=FR.L;let depth=0;pts.forEach(p=>{depth=Math.max(depth,-((p.x-FR.A.x)*nn.x+(p.y-FR.A.y)*nn.y))});
+  function facade(f){const wM=f.L,W=Math.round(wM*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),Y=hh=>(HT-(hh+OFF))*PPM,R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*PPM,Y(b),w*PPM,(b-a)*PPM)};
+    R(0,-OFF,HW+.1,wM,'#f6f5f0');for(let i=0;i<W*Hh/140;i++){x.fillStyle='rgba('+(120+rr()*40|0)+','+(115+rr()*35|0)+','+(100+rr()*30|0)+','+(.03+rr()*.06)+')';x.fillRect(rr()*W,rr()*Hh,2+rr()*9,1+rr()*5)}
+    if(f.kind=='front'){x.save();x.translate((U0-f.off)*PPM,0);x.scale(KS,1);
+      // red Informatica shop
+      R(0,0,HW,5.2,'#b5352d');R(0,0,.7,5.2,'#6e6e72');R(.4,.8,2.4,3.9,'#3b4247');R(.9,.9,2.3,1.1,'rgba(200,220,235,.2)');R(2.5,.9,2.3,1.1,'rgba(200,220,235,.15)');
+      R(1.7,2.45,2.95,2.7,'#e4ebe6');x.fillStyle='#3d4a44';x.font='bold '+Math.round(.2*PPM)+'px sans-serif';x.textBaseline='middle';x.fillText('INFORMÁTICA',2.0*PPM,Y(2.7));
+      R(.5,2.55,3.15,1.05,'#fff');x.fillStyle='#d62a2a';x.beginPath();x.arc(1.02*PPM,Y(2.85),.4*PPM,0,7);x.fill();
+      // My Gift: white wall, yellow base, toy window, dark door
+      R(5.2,0,1.0,6.2,'#d9a52a');R(5.6,.9,2.1,2.9,'#a78a6b');for(let i=0;i<40;i++)R(5.7+rr()*2.6,1.0+rr()*1.0,1.0+rr()*.5,.2,['#d94b4b','#4b8bd9','#e8c53a','#5bb55b','#f2f2f2'][i%5]);
+      R(8.9,0,2.3,1.5,'#2b2b2e');R(8.75,0,2.4,.12,'#d9a52a');R(10.0,.0,2.2,1.0,'#a82f2f');
+      // Artiflor: dark door, shelf window, yellow base
+      R(11.4,0,1.0,6.4,'#d9a52a');R(12.5,.0,2.3,1.7,'#2b2b2e');R(14.7,.9,2.3,2.6,'#3a3030');R(14.8,1.5,1.7,.7,'#a8322a');R(14.8,.95,1.5,.2,'#c99a5a');for(let i=0;i<14;i++)R(14.9+rr()*2.3,1.55+rr()*.7,.25,.25,['#e8b43a','#d94b4b','#f2f2f2'][i%3]);
+      R(9.6,HW-1.5,HW-.8,1.2,'#f1f1f1');R(9.65,HW-1.45,HW-1.25,1.1,'#d8d8d8');   // air conditioner
+      x.restore();
+      R(0,HW-.55,HW-.38,wM,'#e0a22a');R(0,HW-.38,HW+.1,wM,'#fafaf6');x.fillStyle='rgba(60,50,40,.35)';for(let u=0;u<wM;u+=.5){x.beginPath();x.arc((u+.25)*PPM,Y(HW-.38),.25*PPM,0,Math.PI);x.fill()}
+    }else{R(0,HW-.38,HW+.1,wM,'#fafaf6');if(wM>4)for(let u=1.5;u<wM-1.2;u+=3.5){R(u,.9,2.4,1.1,'#f4f1e7');R(u+.08,.98,2.32,.94,'#2e3a43')}}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+  const grp=new THREE.Group();scene.add(grp);
+  faces.forEach(f=>{const t=facade(f),{A,B}=f;addMesh(grp,[A.x,y0,A.y,B.x,y0,B.y,B.x,yT,B.y,A.x,y0,A.y,B.x,yT,B.y,A.x,yT,A.y],[0,0,1,0,1,1,0,0,1,1,0,1],mat(0xffffff,{map:t,side:THREE.DoubleSide}))});
+  // red-tile pitched roof, ridge parallel to the long (east) wall, eaves overhang the street
+  {const oh=.35,eh=.1,yR=yE+RISE,sl=Math.hypot(depth/2+oh,RISE),uu=(L+2*eh)/.4,vv=sl/.4,Wr=(u,v,y)=>[FR.A.x+rd.x*u+nn.x*v,y,FR.A.y+rd.y*u+nn.y*v],rm=tileMat('#c45a35');
+    [[oh,yE-.1],[-depth-.15,yE-.05]].forEach(([v0,yy])=>{const a=Wr(-eh,v0,yy),b=Wr(L+eh,v0,yy),c=Wr(L+eh,-depth/2,yR),d=Wr(-eh,-depth/2,yR);addMesh(grp,[...a,...b,...c,...a,...c,...d],[0,0,uu,0,uu,vv,0,0,uu,vv,0,vv],rm)});
+    [0,L].forEach(u=>addMesh(grp,[...Wr(u,0,yE),...Wr(u,-depth,yE),...Wr(u,-depth/2,yR)],null,mat(0xf6f5f0,{side:THREE.DoubleSide})))}
+  // awnings, split per wall so they follow the corner
+  const awn=(p0,p1,yt,yb,o1,vh,fill,txt,tcol,vfill,sub)=>{const u0=U0+p0*KS,u1=U0+p1*KS,vc=cvs(512,64),vx=vc.getContext('2d');vx.fillStyle=vfill;vx.fillRect(0,0,512,64);vx.fillStyle=tcol;vx.font='bold '+(sub?34:40)+'px sans-serif';vx.textBaseline='middle';vx.textAlign='center';vx.fillText(txt,256,34);const vt=new THREE.CanvasTexture(vc);
+    const sc=cvs(256,128),sx=sc.getContext('2d');sx.fillStyle=fill;sx.fillRect(0,0,256,128);if(sub){sx.fillStyle='#6b665a';sx.font='italic bold 44px Georgia,serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('MY GIFT',128,70)}const st=new THREE.CanvasTexture(sc);
+    segs.forEach(q=>{const ua=Math.max(u0,q.off),ub=Math.min(u1,q.off+q.f.L);if(ub-ua<.05)return;const a=ua-q.off,b=ub-q.off,f0=(ua-u0)/(u1-u0),f1=(ub-u0)/(u1-u0);
+      addMesh(grp,[...W3s(q,a,.05,g0+yt),...W3s(q,b,.05,g0+yt),...W3s(q,b,o1,g0+yb),...W3s(q,a,.05,g0+yt),...W3s(q,b,o1,g0+yb),...W3s(q,a,o1,g0+yb)],[f0,1,f1,1,f1,0,f0,1,f1,0,f0,0],mat(0xffffff,{map:st,side:THREE.DoubleSide}));
+      addMesh(grp,[...W3s(q,a,o1,g0+yb),...W3s(q,b,o1,g0+yb),...W3s(q,b,o1,g0+yb-vh),...W3s(q,a,o1,g0+yb),...W3s(q,b,o1,g0+yb-vh),...W3s(q,a,o1,g0+yb-vh)],[f0,1,f1,1,f1,0,f0,1,f1,0,f0,0],new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide}))})};
+  awn(0,4.4,2.75,2.4,1.0,.3,'#f2f0e8','','#000','#e9e7de',0);
+  awn(5.0,11.2,2.95,1.95,1.5,.4,'#f4efe2','','#000','#f4efe2',1);
+  awn(11.6,17.8,3.0,2.2,1.6,.45,'#9ad33f','ARTIFLOR  920 053 426','#ffffff','#82c22a',0);
+}
+function buildTall(){if(!TALLP)return;const h=batHelpers(TALLP),{pts,g0,mat,cvs,faces,y0,addMesh}=h,HM=Math.max(TALLP.h,11.9),GF=3.2,FH=(HM-GF-.35)/3,DROP=1.4,PPM=40,yTop=g0+HM+.4,HT=yTop-y0,OFF=g0-y0;
+  let s9=29;const rr=()=>(s9=(s9*16807)%2147483647)/2147483647;
+  const FE=2,BL=3;   // <- FE: front wall = the south-west wall, 1 m from the road (N114); BL: blank white side wall = south-east wall, to the right of the front. Change the indices to rotate them.
+  const S2=1;   // <- second brown wall (north-west side, the one next to the front): same texture as the front
+  faces.forEach((f,i)=>f.kind=i==FE?'front':i==S2?'front2':i==BL?'blank':'side');
+  const FR=faces[FE],nn=FR.n;let dmax=1;pts.forEach(p=>{dmax=Math.max(dmax,-((p.x-FR.A.x)*nn.x+(p.y-FR.A.y)*nn.y))});
+  const topY=p=>g0+HM-DROP*Math.max(0,Math.min(1,-((p.x-FR.A.x)*nn.x+(p.y-FR.A.y)*nn.y)/dmax));   // roof drops towards the rear
+  function facade(f){const wM=f.L,W=Math.round(wM*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),k=wM/13.1,Y=hh=>(HT-(hh+OFF))*PPM,R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*k*PPM,Y(b),w*k*PPM,(b-a)*PPM)};
+    if(f.kind=='front'||f.kind=='front2'){
+      R(0,-OFF,HM+.4,13.1,'#cfae82');
+      // ground floor: pilotis arcade
+      R(0,0,GF,13.1,'#2e2e32');[1.2,4.4,7.6,10.8].forEach(u=>{R(u,.3,2.6,1.6,'#4d5961');R(u+.15,.4,2.5,.5,'rgba(200,220,235,.25)')});
+      [0,3.2,6.4,9.6,12.2].forEach(u=>{R(u,0,GF,.9,'#f2f0ea');R(u+.72,0,GF,.18,'rgba(90,80,60,.28)')});R(0,0,.2,13.1,'#8d8574');
+      R(0,GF,GF+.35,13.1,'#6a4a38');
+      for(let fl=0;fl<3;fl++){const hb=GF+.35+fl*FH;
+        [0,4.1,8.4,12.65].forEach(u=>{R(u,hb,hb+FH,.45,'#8a5a3c');for(let v=u;v<u+.45;v+=.15)R(v,hb,hb+FH,.02,'rgba(40,20,10,.3)')});
+        [2.3,6.3,10.5].forEach(uc=>{R(uc-.75,hb+.35,hb+FH-.45,1.5,'#f4f2ec');R(uc-.6,hb+.5,hb+FH-.6,1.2,'#35424b');const sh=hb+FH-.6-(FH-1.1)*(.3+rr()*.3);R(uc-.6,sh,hb+FH-.6,1.2,'#efeee8');for(let q=sh+.04;q<hb+FH-.6;q+=.08)R(uc-.6,q,q+.012,1.2,'rgba(120,110,90,.38)');R(uc-.75,hb+.1,hb+.35,1.5,'#caa36f')});
+        R(0,hb-.05,hb+.05,13.1,'rgba(90,60,40,.3)')}
+      R(0,HM-.2,HM+.4,13.1,'#5b3a2a')}
+    else if(f.kind=='blank'){R(0,-OFF,HM+.4,wM/k,'#f6f6f2');for(let i=0;i<W*Hh/160;i++){x.fillStyle='rgba(120,115,100,'+(.02+rr()*.05)+')';x.fillRect(rr()*W,rr()*Hh,2+rr()*9,1+rr()*5)}[[3.0,7.6],[8.5,5.4],[10.5,9.0]].forEach(([u,hh])=>R(u,hh,hh+.18,.5,'#4d4d52'));R(0,HM-.2,HM+.4,wM/k,'#5b3a2a')}
+    else{R(0,-OFF,HM+.4,wM/k,'#f2f0e8');for(let fl=0;fl<4;fl++)for(let u=1.6;u<wM/k-1.2;u+=3.3){const hb=.9+fl*FH+(fl?.3:0);R(u,hb,hb+1.4,1.1,'#f4f1e7');R(u+.08,hb+.08,hb+1.32,.94,'#2e3a43')}R(0,HM-.2,HM+.4,wM/k,'#5b3a2a')}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+  const grp=new THREE.Group();scene.add(grp);
+  faces.forEach(f=>{const t=facade(f),{A,B}=f,ta=topY(A),tb=topY(B),va=(ta-y0)/HT,vb=(tb-y0)/HT;addMesh(grp,[A.x,y0,A.y,B.x,y0,B.y,B.x,tb,B.y,A.x,y0,A.y,B.x,tb,B.y,A.x,ta,A.y],[0,0,1,0,1,vb,0,0,1,vb,0,va],mat(0xffffff,{map:t,side:THREE.DoubleSide}))});
+  // low mono-pitch roof sloping to the rear + chimney on the blank wall
+  {const tr=THREE.ShapeUtils.triangulateShape(pts.map(p=>p.clone()),[]),pos=[];tr.forEach(t=>t.forEach(i=>pos.push(pts[i].x,topY(pts[i])+.02,pts[i].y)));addMesh(grp,pos,null,mat(0x8f4f3c,{side:THREE.DoubleSide}));
+    const p0=pts[0],p1=pts[1],q=.6,cx=p0.x+(p1.x-p0.x)*q,cz=p0.y+(p1.y-p0.y)*q,bn=faces[BL].n,ch=new THREE.Mesh(new THREE.BoxGeometry(.55,1.0,.55),mat(0xf2f0ea));ch.position.set(cx-bn.x*.5,topY({x:cx,y:cz})+.5,cz-bn.y*.5);ch.castShadow=true;grp.add(ch)}
+}
+try{buildShops()}catch(e){console.error('shops',e)}
+try{buildTall()}catch(e){console.error('tall',e)}
+// ---- Row of 4 buildings along the N114, from the tall brown building to the junction (replaces footprint 12195): Ourivesaria Conceicao (pale green, black awning),
+// the yellow tile building, the blue tile building and the thin green one. Modelled from one Street View photo (Nov 2024), approximate. All fronts flush with the tall building's front wall.
+function buildRow(){
+  const U=[.662,.749],BK=[.749,-.662],S0=[-219.6,59.3],OFFB=.5,DEP=8,PPM=40,N=[-BK[0],-BK[1]],th=Math.atan2(N[0],N[1]);
+  const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  let sr=61;const rr=()=>(sr=(sr*16807)%2147483647)/2147483647;
+  const grp=new THREE.Group();scene.add(grp);
+  const addMesh=(pos,uv,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;grp.add(me);return me};
+  // iron-balcony railing texture (white / black)
+  const railTex=col=>{const ic=cvs(128,64),ix=ic.getContext('2d');ix.strokeStyle=col;ix.lineWidth=3;ix.strokeRect(1,3,126,58);ix.beginPath();for(let i=-64;i<128;i+=16){ix.moveTo(i,60);ix.lineTo(i+32,4);ix.moveTo(i+32,60);ix.lineTo(i,4)}ix.stroke();ix.fillStyle=col;ix.fillRect(0,0,128,6);ix.fillRect(0,56,128,8);return ic};
+  const defs=[
+   {name:'ourivesaria',w:13,HM:10.3,GF:4.0,base:'#dce5b9',paint:(R,x,Y,w,ctx)=>{
+      const wn=(uc,ww,sill,top)=>{R(uc-ww/2-.18,sill-.18,top+.18,ww+.36,'#f6f6f1');R(uc-ww/2,sill,top,ww,'#e9e9e4');for(let h=sill+.06;h<top;h+=.1)R(uc-ww/2,h,h+.02,ww,'rgba(110,110,100,.35)')};
+      R(0,0,4.0,w,'#cfcfc6');R(0,4.0,4.2,w,'#f2f2ee');
+      R(0,4.2,9.3,.45,'#f4f4ef');R(w-.45,4.2,9.3,.45,'#f4f4ef');R(5.5,4.2,9.3,.3,'#f6f6f1');R(11.0,4.2,9.3,.0,'#f6f6f1');
+      [[2.9,1.35],[9.1,1.9]].forEach(([uc,ww])=>{const top=uc<5?7.6:8.0,sill=uc<5?5.5:5.3;wn(uc,ww,sill,top);R(uc-ww/2-.5,4.45,5.15,ww+1.0,'#f2f2ec');R(uc-ww/2-.4,4.55,5.05,ww+.8,'#dce5b9');
+        for(let q=uc-ww/2-.2;q<uc+ww/2+.2;q+=.55){ctx.fillStyle='#f6f6f1';const cx=q*PPM,cy=Y(top+.75),s=.2*PPM;ctx.beginPath();ctx.moveTo(cx,cy-s);ctx.lineTo(cx+s,cy);ctx.lineTo(cx,cy+s);ctx.lineTo(cx-s,cy);ctx.fill()}});
+      R(0,9.25,9.5,w,'#f2f2ee');R(0,9.5,10.3,w,'#f6f6f1');for(let u=.3;u<w;u+=.8)R(u,9.5,10.1,.35,'#dedfd7');R(0,10.1,10.3,w,'#f2f2ee');
+      // ground-floor shop: black marble pilaster, dark display windows
+      R(0,0,3.6,1.1,'#26262a');R(1.4,.45,3.1,w-1.6,'#262a2e');R(1.4,.45,.9,w-1.6,'#3b4147');for(let u=2;u<w-1;u+=4.1)R(u,.45,3.1,.12,'#14161a');R(5.5,.45,3.1,.4,'#171a1d');R(w-1.0,0,3.6,.9,'#f2f2ee');
+    }},
+   {name:'yellow',w:8.7,HM:11.5,GF:3.4,base:'#d8b25a',paint:(R,x,Y,w,ctx)=>{
+      const FH=2.6,wn=(uc,ww,sill,top,sh)=>{R(uc-ww/2-.15,sill-.15,top+.15,ww+.3,'#f4f1e6');R(uc-ww/2,sill,top,ww,'#33414a');const s=top-(top-sill)*sh;R(uc-ww/2,s,top,ww,'#efe6cc');for(let h=s+.05;h<top;h+=.09)R(uc-ww/2,h,h+.012,ww,'rgba(120,100,60,.4)')};
+      for(let g=0;g<w*PPM/8;g++){ctx.fillStyle='rgba(120,80,20,.07)';ctx.fillRect(rr()*w*PPM,rr()*600,8,8)}
+      R(0,0,3.4,w,'#e8e2d2');R(0,3.3,3.55,w,'#c9a244');R(0,3.55,11.5,.4,'#f4f1e6');R(w-.4,3.55,11.5,.4,'#f4f1e6');
+      for(let fl=0;fl<3;fl++){const hb=3.55+fl*FH;wn(2.2,.9,hb+.5,hb+2.1,.4);wn(6.3,.9,hb+.5,hb+2.1,.55);R(0,hb-.05,hb+.05,w,'rgba(255,240,200,.6)')}
+      R(0,11.2,11.6,w,'#7a5a3a');R(0,11.0,11.2,w,'#f1ead6');
+      // ground floor: iron-grille door + wooden door + sign
+      R(.9,0,2.9,1.4,'#5a2f22');R(1.0,.1,2.8,1.2,'#8a4a3a');for(let u=1.1;u<2.2;u+=.2)R(u,.1,2.8,.03,'#1d1210');R(4.6,0,2.6,1.8,'#a8803f');R(4.7,.1,2.5,1.6,'#c9a45a');R(.5,3.0,3.3,7.2,'#efe2b8');ctx.fillStyle='#6b5a32';ctx.font='bold 9px sans-serif';ctx.textBaseline='middle';ctx.fillText('ROUPAS & TECIDOS, LDA',1.4*PPM,Y(3.15));
+    }},
+   {name:'blue',w:7.3,HM:11.2,GF:3.4,base:'#2d63a6',paint:(R,x,Y,w,ctx)=>{
+      const FH=2.55,wn=(uc,ww,sill,top)=>{R(uc-ww/2-.15,sill-.15,top+.15,ww+.3,'#f6f6f2');R(uc-ww/2,sill,top,ww,'#33414a');R(uc-ww/2,top-(top-sill)*.4,top,ww,'#efeee8')};
+      for(let h=3.5;h<11;h+=.25)for(let u=((Math.round(h/.25))%2)*.125;u<w;u+=.25)R(u,h,h+.1,.12,'rgba(130,175,230,.35)');
+      R(0,0,3.4,w,'#ece9e0');R(0,3.3,3.5,w,'#f4f4ef');R(0,3.5,11.2,.35,'#f4f4ef');R(w-.35,3.5,11.2,.35,'#f4f4ef');
+      for(let fl=0;fl<3;fl++){const hb=3.5+fl*FH;wn(1.9,.8,hb+.4,hb+2.0);wn(5.2,.9,hb+.4,hb+2.0);R(0,hb-.05,hb+.05,w,'rgba(230,240,255,.5)')}
+      R(0,10.9,11.2,w,'#f1f1ec');R(1.0,0,2.7,1.8,'#d8d6cc');R(1.1,.1,2.6,1.6,'#9fb0b8');R(3.6,.2,2.6,3.0,'#b0b8bc');
+    }},
+   {name:'green',w:5,HM:10.0,GF:3.3,base:'#8ab5a3',paint:(R,x,Y,w,ctx)=>{
+      const FH=2.2,wn=(uc,ww,sill,top)=>{R(uc-ww/2-.15,sill-.15,top+.15,ww+.3,'#f6f6f2');R(uc-ww/2,sill,top,ww,'#33414a');R(uc-ww/2,top-(top-sill)*.35,top,ww,'#efeee8')};
+      R(0,0,3.3,w,'#efece3');R(0,3.2,3.4,w,'#f4f4ef');R(0,3.4,10.0,.3,'#f4f4ef');R(w-.3,3.4,10.0,.3,'#f4f4ef');
+      for(let fl=0;fl<3;fl++){const hb=3.4+fl*FH;wn(2.5,.9,hb+.35,hb+1.9);R(0,hb-.05,hb+.05,w,'rgba(240,250,245,.6)')}
+      R(0,9.7,10.0,w,'#d7ebe2');R(.7,0,2.6,3.4,'#cfd8d6');R(.8,.1,2.5,3.2,'#8fa4ae');R(0,2.8,3.2,w,'#e9f0ec');
+    }}];
+  let s=.05;const bal=(b,A,xc,wd,d,hb,col)=>{const g=new THREE.Group();g.position.set(A[0]+U[0]*xc+N[0]*.02,b.g0+hb,A[1]+U[1]*xc+N[1]*.02);g.rotation.y=th;
+    const sl=new THREE.Mesh(new THREE.BoxGeometry(wd,.15,d),mat(0xdedbd0));sl.position.set(0,-.075,d/2);sl.castShadow=true;g.add(sl);
+    const rail=(len,px,pz,ry)=>{const t=new THREE.CanvasTexture(railTex(col));t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/1.1,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,.95),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));m.position.set(px,.475,pz);m.rotation.y=ry;g.add(m)};
+    rail(wd,0,d-.03,0);[-1,1].forEach(q=>rail(d,q*(wd/2-.03),d/2,Math.PI/2));grp.add(g)};
+  defs.forEach(b=>{b.s0=s;s+=b.w;b.s1=s;
+    const P=(sv,v,y)=>[S0[0]-U[0]*sv+BK[0]*(OFFB+v),y,S0[1]-U[1]*sv+BK[1]*(OFFB+v)];    // v = depth behind the front (positive = into the block)
+    const c0=P(b.s0,0,0),c1=P(b.s1,0,0),c2=P(b.s1,DEP,0),c3=P(b.s0,DEP,0),cs=[c0,c1,c2,c3];
+    b.g0=cs.reduce((a,c)=>a+H(c[0],c[2]),0)/4;const y0=Math.min(...cs.map(c=>H(c[0],c[2])))-1.0,yT=b.g0+b.HM+.1,HT=yT-y0,OFF=b.g0-y0;
+    const W=Math.round(b.w*PPM),Hh=Math.round(HT*PPM),c=cvs(W,Hh),x=c.getContext('2d'),Y=h=>(HT-(h+OFF))*PPM,R=(u,a,bb,w,col)=>{x.fillStyle=col;x.fillRect(u*PPM,Y(bb),w*PPM,(bb-a)*PPM)};
+    R(0,-OFF,b.HM+.1,b.w,b.base);b.paint(R,x,Y,b.w,x);R(0,0,.18,b.w,'#8d8574');
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;
+    // left end (as seen from the road) = NW end: s1 ; right end = SE end: s0
+    const Al=P(b.s1,0,y0),Br=P(b.s0,0,y0),At=[Al[0],yT,Al[2]],Bt=[Br[0],yT,Br[2]];b.A=[Al[0],Al[2]];
+    addMesh([...Al,...Br,...Bt,...Al,...Bt,...At],[0,0,1,0,1,1,0,0,1,1,0,1],mat(0xffffff,{map:t,side:THREE.DoubleSide}));
+    // other walls (plain, same colour family) + flat roof
+    const wc=mat(new THREE.Color(b.base).lerp(new THREE.Color('#f2efe6'),.65),{side:THREE.DoubleSide});
+    [[c1,c2],[c2,c3],[c3,c0]].forEach(([p,q])=>addMesh([p[0],y0,p[2],q[0],y0,q[2],q[0],yT,q[2],p[0],y0,p[2],q[0],yT,q[2],p[0],yT,p[2]],null,wc));
+    addMesh([c0[0],yT,c0[2],c1[0],yT,c1[2],c2[0],yT,c2[2],c0[0],yT,c0[2],c2[0],yT,c2[2],c3[0],yT,c3[2]],null,mat(0x8a8378,{side:THREE.DoubleSide}));
+  });
+  // balconies (3D) on the three narrower buildings
+  const [oc,ye,bl,gr]=defs;
+  [[ye,2.2,1.5,.5,3.55,'#2b2b2e'],[ye,6.3,1.5,.5,3.55+2.6,'#2b2b2e'],[bl,1.9,1.4,.5,3.5,'#f2f2ee'],[bl,5.2,1.6,.5,3.5+2.55,'#f2f2ee'],[gr,2.5,1.5,.5,3.4,'#f2f2ee']].forEach(([b,xc,wd,d,hb,col])=>bal(b,[S0[0]-U[0]*b.s1+BK[0]*OFFB,S0[1]-U[1]*b.s1+BK[1]*OFFB],xc,wd,d,hb,col));
+  // black awning with gold lettering over the Ourivesaria shopfront
+  {const b=oc,Al=[S0[0]-U[0]*b.s1+BK[0]*OFFB,S0[1]-U[1]*b.s1+BK[1]*OFFB],W3=(xl,v,y)=>[Al[0]+U[0]*xl+N[0]*v,b.g0+y,Al[1]+U[1]*xl+N[1]*v];
+    const ac=cvs(512,256),ax=ac.getContext('2d');ax.fillStyle='#2a2a2c';ax.fillRect(0,0,512,256);ax.fillStyle='#c9a96a';ax.textAlign='center';ax.font='italic bold 110px Georgia,serif';ax.fillText('OC',230,120);ax.font='bold 30px Georgia,serif';ax.fillText('1935',430,90);ax.font='italic bold 40px Georgia,serif';ax.fillText('OURIVESARIA',250,175);ax.fillText('CONCEIÇÃO',250,225);
+    const at=new THREE.CanvasTexture(ac);
+    addMesh([...W3(.8,.05,4.1),...W3(12.8,.05,4.1),...W3(12.8,1.5,3.1),...W3(.8,.05,4.1),...W3(12.8,1.5,3.1),...W3(.8,1.5,3.1)],[0,1,1,1,1,0,0,1,1,0,0,0],mat(0xffffff,{map:at,side:THREE.DoubleSide}));
+    addMesh([...W3(.8,1.5,3.1),...W3(12.8,1.5,3.1),...W3(12.8,1.5,2.6),...W3(.8,1.5,3.1),...W3(12.8,1.5,2.6),...W3(.8,1.5,2.6)],null,mat(0x3a3a3c,{side:THREE.DoubleSide}))}
+}
+try{buildRow()}catch(e){console.error('row',e)}
 // ---- Praça de Touros (bullring): modelled from a Street View photo (Nov 2024): white panels between yellow pilasters, yellow plinth, low corrugated roof, flood masts, car apron, shrubs, pines, glass pavilion with a walkway
 const BLD=new THREE.Group(),BLW=new THREE.Group();scene.add(BLD,BLW);
 function buildBullring(){
