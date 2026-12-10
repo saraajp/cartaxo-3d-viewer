@@ -621,6 +621,18 @@ function buildCorner(){if(!CORP)return;
       [[815,955,'#7a4a2a'],[1102,1240,'#8a4a22'],[1390,1522,'#6d7a78'],[1690,1810,'#8c6a50']].forEach(([a,b,col],i)=>{Qw(a-6,340,b+6,636,'#e9e8e2');Qw(a,350,b,630,col);
         for(let k=0;k<18;k++){const px=a+rr()*(b-a-26),py=380+rr()*230;Qw(px,py,px+22+rr()*10,py+20+rr()*10,['#d98a3a','#b03a22','#e6c46a','#6a8a3a','#f0e0c0','#8a2a1a'][k%6])}
         if(i<2){Qw(a+10,375,b-10,430,'#f4f1ea');x.fillStyle='#3a3a3a';x.font='bold '+Math.round(.17*PPM)+'px serif';x.textBaseline='middle';x.fillText('WOKGMI',PXw(a+25)*PPM,Y(PHw(395)))}});
+      // two small buildings that start where the last black awning ends (Street View photo 2): "Manel dos Frangos / Churrasqueira" (cream + dark green) and "Casa Brincheiro" (red)
+      {const u0n=U0w+SPw,Qn=(px0,py0,px1,py1,col)=>R(u0n+(px0-245)/120,(790-py1)/135,(790-py0)/135,(px1-px0)/120,col),Tn=(txt,px,py)=>x.fillText(txt,(u0n+(px-245)/120)*PPM,Y((790-py)/135));
+        // Manel dos Frangos: cream wall, green pilaster, green band at the top and green base
+        Qn(245,185,850,790,'#f1e7d0');Qn(170,185,260,790,'#1f6a3a');Qn(245,185,850,300,'#1f6a3a');Qn(245,300,850,340,'#2a7a45');Qn(245,730,850,790,'#1f6a3a');Qn(245,340,850,360,'#e4d9bd');
+        Qn(395,240,515,390,'#f4f4f2');Qn(400,245,510,385,'#cfcfcc');[[455,295],[455,350]].forEach(([cx,cy])=>{x.fillStyle='#8a8a88';x.beginPath();x.arc((u0n+(cx-245)/120)*PPM,Y((790-cy)/135),.3*PPM,0,7);x.fill()});
+        Qn(360,595,500,790,'#16201a');Qn(368,600,492,780,'#2b3a33');Qn(520,590,560,790,'#1f6a3a');Qn(640,590,670,790,'#1f6a3a');
+        Qn(680,585,790,690,'#c9c4b4');Qn(685,590,785,685,'#8f9a9c');Qn(680,690,790,755,'#9a9a98');
+        // Casa Brincheiro: red wall, light sign band, shop window, stone base
+        Qn(850,250,1255,300,'#e8e6e0');Qn(850,300,1255,430,'#c4423a');Qn(850,430,1255,740,'#c4423a');Qn(850,370,1255,395,'#e8e6e0');
+        x.fillStyle='#f4efe6';x.font='bold '+Math.round(.42*PPM)+'px sans-serif';x.textBaseline='middle';Tn('CASA BRINCHEIRO',862,335);
+        Qn(915,490,985,730,'#2b2b2e');Qn(985,490,1185,665,'#d6cdb4');Qn(992,500,1178,655,'#8a7c68');for(let k=0;k<14;k++){const px=995+rr()*170,py=505+rr()*140;Qn(px,py,px+18,py+16,['#6a4a32','#c9b48a','#2f3a40','#a8412e'][k%4])}
+        Qn(850,665,1255,730,'#b5a58a');Qn(1250,490,1333,730,'#6f7275');for(let py=500;py<730;py+=10)Qn(1250,py,1333,py+2,'rgba(0,0,0,.25)');}
     }else{for(let u=2;u<wM-1.5;u+=3.4){R(u,.9,2.5,1.2,'#f4f1e7');R(u+.08,.98,2.42,1.04,'#2e3a43')}}
     const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
   const grp=new THREE.Group();scene.add(grp);
@@ -660,7 +672,49 @@ function buildCorner(){if(!CORP)return;
     const awnw=(p0,p1,txt)=>{const u0=U0w+p0/SXw,u1=U0w+p1/SXw,yt=3.05,yb=2.2,o1=.95,vh=.35,vc=cvs(256,40),vx=vc.getContext('2d');vx.fillStyle='#232325';vx.fillRect(0,0,256,40);vx.fillStyle='#e8e8e8';vx.font='bold 22px sans-serif';vx.textAlign='right';vx.textBaseline='middle';vx.fillText(txt,246,21);const vt=new THREE.CanvasTexture(vc);
       mk([...W3w(u0,.05,g0+yt),...W3w(u1,.05,g0+yt),...W3w(u1,o1,g0+yb),...W3w(u0,.05,g0+yt),...W3w(u1,o1,g0+yb),...W3w(u0,o1,g0+yb)],null,mat(0x232325,{side:THREE.DoubleSide}));
       mk([...W3w(u0,o1,g0+yb),...W3w(u1,o1,g0+yb),...W3w(u1,o1,g0+yb-vh),...W3w(u0,o1,g0+yb),...W3w(u1,o1,g0+yb-vh),...W3w(u0,o1,g0+yb-vh)],[0,1,1,1,1,0,0,1,1,0,0,0],new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide}))};
-    awnw(755,980,'RESTAURANTE');awnw(1078,1335,'BUFFET');awnw(1365,1695,'RESTAURANTE');awnw(1660,1918,'')}
+    awnw(755,980,'RESTAURANTE');awnw(1078,1335,'BUFFET');awnw(1365,1695,'RESTAURANTE');awnw(1660,1918,'');
+    // awnings of the two small buildings
+    const u0n=U0w+14,awnx=(p0,p1,yt,yb,o1,vh,fill,vfill,txt,tcol)=>{const u0=u0n+(p0-245)/120,u1=u0n+(p1-245)/120,vc=cvs(512,64),vx=vc.getContext('2d');vx.fillStyle=vfill;vx.fillRect(0,0,512,64);vx.fillStyle=tcol;vx.font='bold 40px sans-serif';vx.textAlign='center';vx.textBaseline='middle';vx.fillText(txt,256,34);const vt=new THREE.CanvasTexture(vc);
+      mk([...W3w(u0,.05,g0+yt),...W3w(u1,.05,g0+yt),...W3w(u1,o1,g0+yb),...W3w(u0,.05,g0+yt),...W3w(u1,o1,g0+yb),...W3w(u0,o1,g0+yb)],null,mat(fill,{side:THREE.DoubleSide}));
+      mk([...W3w(u0,o1,g0+yb),...W3w(u1,o1,g0+yb),...W3w(u1,o1,g0+yb-vh),...W3w(u0,o1,g0+yb),...W3w(u1,o1,g0+yb-vh),...W3w(u0,o1,g0+yb-vh)],[0,1,1,1,1,0,0,1,1,0,0,0],new THREE.MeshLambertMaterial({map:vt,side:THREE.DoubleSide}))};
+    awnx(255,545,2.75,1.95,.95,.4,0x1c5e38,'#1c5e38','MANEL DOS FRANGOS','#f4f4f0');awnx(645,875,2.55,1.85,.85,.35,0x1c5e38,'#1c5e38','CHURRASQUEIRA 243 703 167','#f4f4f0');awnx(860,1245,2.5,2.05,.7,.3,0xa88458,'#a88458','Casa Brincheiro','#3a2c1a')}
+  // ---- Blue building "Casa da Madeira / Mercearia da Poncha" (Street View photo 3): starts where Casa Brincheiro ends, a bit taller than the old building (10.4 m), front flush with the road wall.
+  {const f9=faces[9],U0w=f9.U0w,uS=U0w+14+(1255-245)/120,BW=15,BD=12,HB=10.2,PPMb=40,GFb=4.2,sgn=1,nrm=f9.n,rdv={x:nrm.y,y:-nrm.x},
+     P=(u,v,y)=>[f9.A.x+rdv.x*u+nrm.x*v,y,f9.A.y+rdv.y*u+nrm.y*v],cs=[[uS,.15],[uS+BW,.15],[uS+BW,-BD],[uS,-BD]].map(([u,v])=>P(u,v,0)),
+     yb0=Math.min(...cs.map(c=>H(c[0],c[2])))-1.0,gb=cs.reduce((a,c)=>a+H(c[0],c[2]),0)/4,yTb=gb+HB+.5,HTb=yTb-yb0,OFFb=gb-yb0;
+   const mk=(pos,uv,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;grp.add(me);return me};
+   // front facade texture
+   {const W=Math.round(BW*PPMb),Hh=Math.round(HTb*PPMb),c=cvs(W,Hh),x=c.getContext('2d'),Y=hh=>(HTb-(hh+OFFb))*PPMb,R=(u,a,b,w,col)=>{x.fillStyle=col;x.fillRect(u*PPMb,Y(b),w*PPMb,(b-a)*PPMb)};
+    let sb=77;const rb=()=>(sb=(sb*16807)%2147483647)/2147483647;
+    R(0,-OFFb,HB+.5,BW,'#7ba7be');for(let i=0;i<W*Hh/150;i++){x.fillStyle='rgba('+(60+rb()*40|0)+','+(90+rb()*40|0)+','+(110+rb()*40|0)+','+(.04+rb()*.06)+')';x.fillRect(rb()*W,rb()*Hh,2+rb()*9,1+rb()*5)}
+    const lat=(u,a,b,w)=>{R(u,a,b,w,'#e2d6b0');x.fillStyle='rgba(120,100,60,.5)';for(let h=a;h<b;h+=.18)x.fillRect(u*PPMb,Y(h),w*PPMb,1);for(let q=u;q<u+w;q+=.18)x.fillRect(q*PPMb,Y(b),1,(b-a)*PPMb)};
+    const win=(uc,ww,sill,top,shut,curt)=>{R(uc-ww/2-.12,sill-.12,top+.12,ww+.24,'#e9eaea');R(uc-ww/2,sill,top,ww,curt?'#3a2e28':'#33414a');if(curt){for(let q=uc-ww/2+.1;q<uc+ww/2-.1;q+=.28)R(q,sill+.05,top-.05,.16,'#eee8e0')}const s=top-(top-sill)*shut;R(uc-ww/2,s,top,ww,'#efeee8');for(let h=s+.05;h<top;h+=.09)R(uc-ww/2,h,h+.012,ww,'rgba(110,110,100,.4)')};
+    // darker blue pilasters + floor lines
+    R(1.5,GFb,HB,.55,'#5d8ba6');R(7.9,GFb,HB,.45,'#5d8ba6');R(0,GFb,GFb+.35,BW,'#6a93ab');R(0,GFb+2.8,GFb+3.05,BW,'#6a93ab');
+    // floor 1: tile lattice panels with curtained windows; right bay: flat blue with a window
+    lat(2.2,GFb+.6,GFb+2.3,2.9);lat(5.4,GFb+.6,GFb+2.3,2.6);win(3.6,1.5,GFb+.7,GFb+2.1,.0,true);win(6.6,1.7,GFb+.7,GFb+2.1,.12,true);win(11.2,2.0,GFb+.9,GFb+2.3,.35,true);
+    // floor 2: shuttered windows, lattice strip, right bay window with AC
+    win(3.3,1.2,GFb+3.4,GFb+5.2,.6,false);win(6.1,2.9,GFb+3.4,GFb+5.2,.55,false);win(10.3,2.0,GFb+3.4,GFb+5.2,.2,false);R(9.7,GFb+3.7,GFb+4.2,.9,'#e8e8e6');
+    R(0,HB-.15,HB+.5,BW,'#5f8aa5');R(0,HB-.2,HB-.15,BW,'rgba(0,0,0,.25)');
+    // ground floor: fruit shop, pharmacy door, passage with gate, black granite pilasters, "Casa da Madeira / Mercearia da Poncha" sign
+    R(0,0,GFb,BW,'#c9c6bd');R(1.4,.3,3.3,2.7,'#2c3236');for(let k=0;k<26;k++)R(1.5+rb()*2.4,.4+rb()*1.4,.28,.26,['#d98a3a','#7bb040','#c93a2e','#e6c46a','#5aa04a'][k%5]);R(1.4,2.95,3.45,2.7,'#7aa33a');
+    R(3.9,0,3.7,.55,'#17191b');R(6.3,0,3.7,.55,'#17191b');R(4.5,.1,3.4,2.0,'#e9ecec');R(4.6,.2,3.3,1.8,'#7d9ba0');R(4.55,3.2,3.4,1.9,'#d7dedf');
+    R(6.7,0,3.7,2.0,'#15191c');R(6.9,0,3.0,13.5,'#2a2f33');R(7.05,.0,3.0,12.0,'#3a3f42');R(9.2,0,2.4,5.8,'#3f5f86');for(let k=9.2;k<14.8;k+=.35)R(k,0,2.4,.04,'rgba(30,50,90,.8)');R(9.2,0,.22,5.8,'#2d4f8a');
+    R(0,.0,.2,BW,'#8d8574');R(6.7,3.6,4.2,8.2,'#e5e3dc');
+    R(6.7,4.35,5.5,7.9,'#14100f');x.fillStyle='#f3efe6';x.textBaseline='middle';x.font='bold '+Math.round(.5*PPMb)+'px Georgia,serif';x.fillText('Madeira',7.1*PPMb,Y(4.85));x.font=Math.round(.22*PPMb)+'px sans-serif';x.fillText('CASA DA',7.15*PPMb,Y(5.25));x.font='bold '+Math.round(.42*PPMb)+'px Georgia,serif';x.fillText('Poncha',11.0*PPMb,Y(4.9));x.font=Math.round(.2*PPMb)+'px sans-serif';x.fillText('MERCEARIA DA',11.0*PPMb,Y(5.3));
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;
+    mk([...P(uS+BW,.15,yb0),...P(uS,.15,yb0),...P(uS,.15,yTb),...P(uS+BW,.15,yb0),...P(uS,.15,yTb),...P(uS+BW,.15,yTb)].map((v,i)=>v),[0,0,1,0,1,1,0,0,1,1,0,1].map((v,i)=>i%2==0?1-v:v),mat(0xffffff,{map:t,side:THREE.DoubleSide}))}
+   // side/back walls + roof of the block
+   {const wc=mat(0x9db9c6,{side:THREE.DoubleSide}),p=(u,v,y)=>P(u,v,y);[[[uS,.15],[uS,-BD]],[[uS,-BD],[uS+BW,-BD]],[[uS+BW,-BD],[uS+BW,.15]]].forEach(([a,b])=>{const A=p(a[0],a[1],yb0),B=p(b[0],b[1],yb0),At=p(a[0],a[1],yTb),Bt=p(b[0],b[1],yTb);mk([...A,...B,...Bt,...A,...Bt,...At],null,wc)});
+    mk([...p(uS,.15,yTb),...p(uS+BW,.15,yTb),...p(uS+BW,-BD,yTb),...p(uS,.15,yTb),...p(uS+BW,-BD,yTb),...p(uS,-BD,yTb)],null,mat(0x7a7468,{side:THREE.DoubleSide}));
+    // white concrete canopy over the passage + 3D balconies
+    const cn=new THREE.Mesh(new THREE.BoxGeometry(8.2,.35,1.3),mat(0xefede6));const cp=P(uS+11,.75,gb+3.9);cn.position.set(cp[0],cp[1],cp[2]);cn.rotation.y=Math.atan2(nrm.x,nrm.y);cn.castShadow=true;grp.add(cn);
+    const ic=cvs(128,64),ix=ic.getContext('2d');ix.strokeStyle='#f2f2ee';ix.lineWidth=3;ix.strokeRect(1,3,126,58);ix.beginPath();for(let i=8;i<128;i+=12){ix.moveTo(i,4);ix.lineTo(i,60)}ix.stroke();ix.fillStyle='#f2f2ee';ix.fillRect(0,0,128,6);
+    const bal=(ua,ub,hb,d,front)=>{const g=new THREE.Group(),pc=P(uS+(ua+ub)/2,.17,gb+hb);g.position.set(pc[0],pc[1],pc[2]);g.rotation.y=Math.atan2(nrm.x,nrm.y);const wd=ub-ua;
+      const sl=new THREE.Mesh(new THREE.BoxGeometry(wd,.18,d),mat(0xb09a78));sl.position.set(0,-.09,d/2);g.add(sl);if(front){const fr=new THREE.Mesh(new THREE.BoxGeometry(wd,.5,.1),mat(0xa89070));fr.position.set(0,.25,d-.05);g.add(fr)}
+      const rail=(len,px,pz,ry)=>{const t=new THREE.CanvasTexture(ic);t.wrapS=THREE.RepeatWrapping;t.repeat.set(len/1.1,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,.8),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));m.position.set(px,front?.9:.4,pz);m.rotation.y=ry;g.add(m)};
+      rail(wd,0,d-.03,0);[-1,1].forEach(q=>rail(d,q*(wd/2-.03),d/2,Math.PI/2));grp.add(g)};
+    bal(2.0,8.0,GFb+.0,.9,true);bal(2.0,8.0,GFb+3.0,.7,false)}}
 }
 try{buildCorner()}catch(e){console.error('corner',e)}
 // ---- Rua Batalhoz: small shop building (footprint 12604) and tall brown building (footprint 8655), modelled from one Street View photo (2025), approximate.
